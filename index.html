@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraînement maths seconde</title>
+<meta name="claude:search" content="Quiz de mathématiques adaptatif pour le lycée, niveau seconde : intervalles et valeur absolue, fonctions, arithmétique. L’élève répond aux exercices un par un, le niveau monte ou descend selon ses réponses, chaque erreur est expliquée et l’exercice revient plus tard. Mini-contrôles chronométrés notés sur 20, fiches de révision et bilan des progrès, sur fond de papier quadrillé.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1420);--grid:light-dark(#e4ebf7,#18213a);--ink:light-dark(#14213d,#e8edf7);--soft:light-dark(#4b5876,#a9b4cc);
+  --blue:light-dark(#1f4fd1,#7b97ff);--blueink:#fff;--red:light-dark(#c8102e,#ff6b7d);--ok:light-dark(#1f4fd1,#7b97ff);
+  --hi:light-dark(#fff1a6,#3d370c);--card:light-dark(#ffffff,#151c2c);--line:light-dark(#cdd6ea,#2b3654);--band:#1f4fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{background:var(--band);color:#fff;padding:14px max(16px,4vw) 0}
+header h1{margin:0;font-size:clamp(24px,5vw,36px);line-height:1.05;font-weight:700}
+header p{margin:4px 0 10px;opacity:.9;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:transparent;color:#fff;border:0;border-radius:10px 10px 0 0;padding:10px 14px;font:500 15px Lexend,sans-serif;min-height:44px;cursor:pointer;opacity:.85}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:760px;margin:0 auto;padding:18px max(16px,4vw) 60px}
+h2{font-size:24px;line-height:1.15;margin:6px 0 12px}
+h3{font-size:18px;margin:18px 0 8px}
+button,.btn{font:500 16px Lexend,sans-serif;border-radius:12px;min-height:46px;padding:10px 16px;border:2px solid var(--blue);background:var(--blue);color:var(--blueink);cursor:pointer}
+button.ghost{background:var(--card);color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.chaps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.chap{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.chap b{font-size:18px}
+.chap small{color:var(--soft);font-size:14px}
+.dots{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue);display:inline-block}
+.dots i.on{background:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.q{font-size:18px;margin:4px 0 8px}
+.math{font-size:24px;font-weight:500;margin:8px 0;padding:8px 12px;background:var(--hi);border-radius:8px;display:inline-block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input[type=text]{width:100%;font:500 20px Lexend,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:50px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keys button{min-width:46px;padding:6px 10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:18px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.opts button.sel{border-color:var(--blue);background:var(--hi)}
+.fb{border-radius:14px;padding:14px;margin-top:14px}
+.fb.ok{border:2px solid var(--ok)}
+.fb.ko{border:2px solid var(--red)}
+.fb h3{margin:0 0 6px}
+.fb.ok h3{color:var(--ok)}.fb.ko h3{color:var(--red)}
+.why{background:var(--hi);border-radius:10px;padding:10px 12px;margin:8px 0}
+ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:4px 0}
+.hint{background:var(--hi);border-radius:10px;padding:10px 12px;margin-top:10px}
+.lvlup{background:var(--blue);color:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:500}
+.fig{margin:10px 0;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto}
+table.tv{border-collapse:collapse;margin:8px 0;font-size:17px}
+table.tv td{border:1.5px solid var(--line);padding:4px 10px;text-align:center;height:34px}
+table.tv td.h{font-weight:500}
+.tv .up{vertical-align:top}.tv .dn{vertical-align:bottom}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue)}
+.tline{display:grid;grid-template-columns:minmax(0,1fr) 90px 48px;gap:8px;align-items:center;font-size:15px;margin:6px 0}
+.timer{font-size:22px;font-weight:700;color:var(--blue)}
+.timer.low{color:var(--red)}
+.big{font-size:48px;font-weight:700;line-height:1}
+.muted{color:var(--soft);font-size:14px}
+.fiche h3{color:var(--blue)}
+.fiche ul{padding-left:20px}.fiche li{margin:4px 0}
+.piege{border-left:4px solid var(--red);padding-left:10px}
+textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:8px}
+@media (prefers-reduced-motion:no-preference){.fb,.lvlup{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Entraînement maths seconde</h1>
+  <p id="hello">Intervalles, fonctions, arithmétique : un exercice à la fois, à ton niveau.</p>
+  <nav id="nav">
+    <button data-v="train" aria-current="true">S’entraîner</button>
+    <button data-v="test">Mini-contrôle</button>
+    <button data-v="fiches">Fiches</button>
+    <button data-v="bilan">Bilan</button>
+  </nav>
+</header>
+<main id="app"><p>Chargement…</p></main>
+<script>
+/* Moteur du quiz : générateurs d'exercices, lecture des réponses, diagnostic des erreurs.
+   Aucun accès au DOM : testable avec node (node test-core.js). */
+(function (G) {
+  'use strict';
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const nz = (a, b) => { let v; do v = ri(a, b); while (v === 0); return v; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const EPS = 1e-9;
+  const eq = (a, b) => (a === b) || Math.abs(a - b) < EPS;
+
+  /* ---------- écriture des nombres (style français, lisible sur téléphone) ---------- */
+  function fmt(x) {
+    if (x === Infinity) return '+∞';
+    if (x === -Infinity) return '−∞';
+    if (Math.abs(x - Math.round(x)) < EPS) x = Math.round(x);
+    let s = String(Math.round(x * 1e6) / 1e6).replace('.', ',');
+    return s.replace('-', '−');
+  }
+  function fmtFrac(n, d) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d) || 1; n /= g; d /= g;
+    if (d === 1) return fmt(n);
+    return (n < 0 ? '−' : '') + Math.abs(n) + '/' + d;
+  }
+  // nombre éventuellement fractionnaire : affiché en fraction si pas décimal court
+  function fmtQ(x) {
+    if (Math.abs(x * 100 - Math.round(x * 100)) < EPS) return fmt(x);
+    for (let d = 2; d <= 60; d++) { const n = x * d; if (Math.abs(n - Math.round(n)) < 1e-7) return fmtFrac(Math.round(n), d); }
+    return fmt(x);
+  }
+  const sgn = (k, first) => { // terme avec signe : " + 3" / " − 3"
+    if (first) return fmt(k);
+    return k < 0 ? ' − ' + fmt(-k) : ' + ' + fmt(k);
+  };
+  const par = k => (k < 0 ? '(' + fmt(k) + ')' : fmt(k));
+  // a x + b joliment
+  function lin(a, b, v) {
+    v = v || 'x';
+    let s = a === 1 ? v : a === -1 ? '−' + v : fmt(a) + v;
+    if (b) s += sgn(b, false);
+    return s;
+  }
+  function quad(a, b, c) {
+    let s = a === 1 ? 'x²' : a === -1 ? '−x²' : fmt(a) + 'x²';
+    if (b) s += (b < 0 ? ' − ' : ' + ') + (Math.abs(b) === 1 ? '' : fmt(Math.abs(b))) + 'x';
+    if (c) s += sgn(c, false);
+    return s;
+  }
+
+  /* ---------- lecture des réponses ---------- */
+  function clean(s) {
+    return String(s || '').trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/×|\*|·/g, '*');
+  }
+  function parseNum(s) {
+    s = clean(s).replace(',', '.');
+    if (!s) return NaN;
+    let m = s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/);
+    if (m) { const d = Number(m[2]); return d === 0 ? NaN : Number(m[1]) / d; }
+    m = s.match(/^([+-])?\((-?\d+)\/(\d+)\)$/);
+    if (m) return (m[1] === '-' ? -1 : 1) * Number(m[2]) / Number(m[3]);
+    if (/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return Number(s);
+    return NaN;
+  }
+  // liste de nombres séparés par ; (ou "et", "ou")
+  function parseSet(raw) {
+    let s = String(raw || '').trim().toLowerCase();
+    if (/^(∅|ø|\{\}|vide|aucun(e)?( solution)?|pas de solution|s=∅|s=\{\})$/.test(s.replace(/\s/g, ' ').trim()) || /^aucun/.test(s)) return { ok: true, v: [] };
+    s = s.replace(/^s\s*=\s*/, '').replace(/[{}]/g, '');
+    let parts = s.split(/;|\bet\b|\bou\b/).map(t => t.trim()).filter(Boolean);
+    if (parts.length === 1 && (s.match(/,/g) || []).length > 1) parts = s.split(',').map(t => t.trim()).filter(Boolean); // "1,2,3"
+    const v = parts.map(parseNum);
+    if (!v.length || v.some(isNaN)) return { ok: false };
+    return { ok: true, v: v.sort((a, b) => a - b) };
+  }
+  // couple "c ; r"
+  function parsePair(raw) {
+    const r = parseSet(raw);
+    if (!r.ok || !r.v || String(raw).split(';').length !== 2) {
+      const parts = String(raw || '').split(';');
+      if (parts.length !== 2) return { ok: false };
+      const v = parts.map(parseNum); if (v.some(isNaN)) return { ok: false };
+      return { ok: true, v };
+    }
+    const parts = String(raw).split(';').map(parseNum);
+    return { ok: true, v: parts };
+  }
+
+  /* intervalles : liste de {a, ai, b, bi} (ai/bi : borne incluse) */
+  function parseIntervals(raw) {
+    let s = String(raw || '').trim().toLowerCase().replace(/[−–—]/g, '-').replace(/\s+/g, '');
+    if (!s) return { ok: false };
+    s = s.replace(/^[sxi]=|^x∈/, '');
+    if (/^(∅|ø|\{\}|vide|aucun.*)$/.test(s)) return { ok: true, v: [] };
+    s = s.replace(/-(∞|inf(ini)?)/g, 'M').replace(/\+?(∞|inf(ini)?)/g, 'P');
+    // R, R\{a}, R-{a}, R*
+    let m = s.match(/^(r|ℝ)$/);
+    if (m) return { ok: true, v: [{ a: -Infinity, ai: false, b: Infinity, bi: false }] };
+    if (/^(r|ℝ)\*$/.test(s)) s = 'r\\{0}';
+    m = s.match(/^(r|ℝ)(\\|-|privéde)\{(.+)\}$/);
+    if (m) {
+      const pts = m[3].split(/;/).map(parseNum);
+      if (pts.length === 1 && m[3].split(',').length === 2 && isNaN(pts[0])) pts.splice(0, 1, ...m[3].split(',').map(parseNum));
+      if (pts.some(isNaN)) return { ok: false };
+      pts.sort((a, b) => a - b);
+      const v = []; let a = -Infinity;
+      for (const p of pts) { v.push({ a, ai: false, b: p, bi: false }); a = p; }
+      v.push({ a, ai: false, b: Infinity, bi: false });
+      return { ok: true, v };
+    }
+    const parts = s.split(/∪|u/).filter(Boolean);
+    const v = [];
+    for (let p of parts) {
+      const single = p.match(/^\{([^{}]+)\}$/);
+      if (single) { const x = parseNum(single[1]); if (isNaN(x)) return { ok: false }; v.push({ a: x, ai: true, b: x, bi: true, raw: true }); continue; }
+      if (!/;/.test(p) && (p.match(/,/g) || []).length === 1) p = p.replace(',', ';');
+      p = p.replace(/,/g, '.');
+      const mm = p.match(/^([\[\]])([^;\[\]]+);([^;\[\]]+)([\[\]])$/);
+      if (!mm) return { ok: false };
+      const end = t => (t === 'M' ? -Infinity : t === 'P' ? Infinity : parseNum(t));
+      const a = end(mm[2]), b = end(mm[3]);
+      if (isNaN(a) || isNaN(b)) return { ok: false };
+      v.push({ a, ai: mm[1] === '[', b, bi: mm[4] === ']', raw: true });
+    }
+    return { ok: true, v };
+  }
+  function normI(list) { // trie et fusionne
+    const L = list.filter(I => I.a < I.b || (eq(I.a, I.b) && I.ai && I.bi)).map(I => ({ a: I.a, ai: I.a === -Infinity ? false : I.ai, b: I.b, bi: I.b === Infinity ? false : I.bi }));
+    L.sort((x, y) => x.a - y.a || (y.ai - x.ai));
+    const out = [];
+    for (const I of L) {
+      const o = out[out.length - 1];
+      if (o && (I.a < o.b - EPS || (eq(I.a, o.b) && (I.ai || o.bi)))) {
+        if (I.b > o.b + EPS) { o.b = I.b; o.bi = I.bi; } else if (eq(I.b, o.b)) o.bi = o.bi || I.bi;
+      } else out.push({ ...I });
+    }
+    return out;
+  }
+  function sameI(A, B) {
+    A = normI(A); B = normI(B);
+    return A.length === B.length && A.every((I, k) => eq(I.a, B[k].a) && eq(I.b, B[k].b) && I.ai === B[k].ai && I.bi === B[k].bi);
+  }
+  function interI(I, J) {
+    let a, ai, b, bi;
+    if (I.a > J.a + EPS) { a = I.a; ai = I.ai; } else if (J.a > I.a + EPS) { a = J.a; ai = J.ai; } else { a = I.a; ai = I.ai && J.ai; }
+    if (I.b < J.b - EPS) { b = I.b; bi = I.bi; } else if (J.b < I.b - EPS) { b = J.b; bi = J.bi; } else { b = I.b; bi = I.bi && J.bi; }
+    if (a < b - EPS || (eq(a, b) && ai && bi)) return [{ a, ai, b, bi }];
+    return [];
+  }
+  function fmtI(list) {
+    list = normI(list);
+    if (!list.length) return '∅';
+    return list.map(I => (eq(I.a, I.b) ? '{' + fmtQ(I.a) + '}' : (I.ai ? '[' : ']') + fmtQ(I.a) + ' ; ' + fmtQ(I.b) + (I.bi ? ']' : '['))).join(' ∪ ');
+  }
+  const inI = (x, list) => list.some(I => (x > I.a + EPS || (eq(x, I.a) && I.ai)) && (x < I.b - EPS || (eq(x, I.b) && I.bi)));
+
+  // diagnostic commun aux intervalles
+  function diagIntervals(got, want) {
+    if (!got.raw && !got.v) return null;
+    const v = got.v;
+    if (v.some(I => (I.a === -Infinity && I.ai) || (I.b === Infinity && I.bi)))
+      return 'Du côté de l’infini, le crochet est toujours ouvert : −∞ et +∞ ne sont pas des nombres, on ne peut pas les « atteindre ».';
+    if (v.some(I => I.a > I.b + EPS))
+      return 'Dans un intervalle, on écrit toujours la plus petite borne à gauche et la plus grande à droite.';
+    const A = normI(v), B = normI(want);
+    if (A.length === B.length && A.every((I, k) => eq(I.a, B[k].a) && eq(I.b, B[k].b)))
+      return 'Les bornes sont bonnes, mais au moins un crochet est dans le mauvais sens. Crochet tourné vers le nombre [a… ou …a] : a est compris (≤ ou ≥). Crochet tourné vers l’extérieur ]a… ou …a[ : a est exclu (< ou >).';
+    if (B.length === 2 && A.length === 1) return 'La solution est en deux morceaux : il faut une réunion « ∪ » de deux intervalles.';
+    return null;
+  }
+
+  /* facteurs premiers "2^3*3^2*5" ou "2³×3²×5" */
+  const SUP = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
+  function parseFactors(raw) {
+    let s = clean(raw).replace(/x/gi, '*').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUP[c]).join(''));
+    if (!s) return { ok: false };
+    const parts = s.split('*').filter(Boolean);
+    const f = [];
+    for (const p of parts) {
+      const m = p.match(/^(\d+)(?:\^(\d+))?$/);
+      if (!m) return { ok: false };
+      f.push([Number(m[1]), m[2] ? Number(m[2]) : 1]);
+    }
+    return { ok: true, v: f };
+  }
+  const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  function factorize(n) { const f = []; for (let d = 2; d * d <= n; d++) { let e = 0; while (n % d === 0) { n /= d; e++; } if (e) f.push([d, e]); } if (n > 1) f.push([n, 1]); return f; }
+  const fmtFactors = f => f.map(([p, e]) => (e === 1 ? '' + p : p + '^' + e)).join(' × ').replace(/\^(\d)/g, (m, d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+
+  function parseFrac(raw) {
+    const s = clean(raw);
+    const m = s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+    if (m) { const n = Number(m[1]), d = Number(m[2]); if (!d) return { ok: false }; return { ok: true, v: { n, d } }; }
+    if (/^[+-]?\d+$/.test(s)) return { ok: true, v: { n: Number(s), d: 1 } };
+    return { ok: false };
+  }
+
+  /* ---------- vérification générique ---------- */
+  const FORMATS = {
+    num: 'Écris un nombre, par exemple 7, −2,5 ou 3/4.',
+    interval: 'Écris un intervalle, par exemple [−2 ; 5[ ou ]−∞ ; 3]. Pour deux morceaux : ]−∞ ; 1] ∪ [4 ; +∞[. Utilise les touches sous la case.',
+    set: 'Écris les nombres séparés par « ; », par exemple −3 ; 3. S’il n’y en a aucun, écris ∅.',
+    pair: 'Écris deux nombres séparés par « ; », par exemple 4 ; 1,5.',
+    factors: 'Écris un produit, par exemple 2^3 × 3 × 5 (ou 2³×3×5).',
+    frac: 'Écris une fraction, par exemple 3/4.'
+  };
+  function check(ex, raw) {
+    if (ex.kind === 'qcm') {
+      const k = Number(raw);
+      return k === ex.ans ? { status: 'ok' } : { status: 'wrong', msg: ex.diag ? ex.diag(k) : null };
+    }
+    let p;
+    switch (ex.kind) {
+      case 'num': { const v = parseNum(raw); p = { ok: !isNaN(v), v }; break; }
+      case 'interval': p = parseIntervals(raw); break;
+      case 'set': p = parseSet(raw); break;
+      case 'pair': p = parsePair(raw); break;
+      case 'factors': p = parseFactors(raw); break;
+      case 'frac': p = parseFrac(raw); break;
+    }
+    if (!p || !p.ok) return { status: 'invalid', msg: 'Je n’arrive pas à lire ta réponse. ' + FORMATS[ex.kind] };
+    let good;
+    switch (ex.kind) {
+      case 'num': good = eq(p.v, ex.ans); break;
+      case 'interval': good = sameI(p.v, ex.ans) && !p.v.some(I => (I.a === -Infinity && I.ai) || (I.b === Infinity && I.bi)); break;
+      case 'set': good = p.v.length === ex.ans.length && [...ex.ans].sort((a, b) => a - b).every((x, k) => eq(x, p.v[k])); break;
+      case 'pair': good = eq(p.v[0], ex.ans[0]) && eq(p.v[1], ex.ans[1]); break;
+      case 'factors': good = ex.verify(p.v); break;
+      case 'frac': good = ex.verify(p.v); break;
+    }
+    if (good) return { status: 'ok' };
+    let msg = ex.diag ? ex.diag(p.v, raw) : null;
+    if (!msg && ex.kind === 'interval') msg = diagIntervals(p, ex.ans);
+    if (!msg && ex.kind === 'set') msg = diagSet(p.v, ex.ans);
+    return { status: 'wrong', msg };
+  }
+  function diagSet(got, want) {
+    const miss = want.filter(x => !got.some(y => eq(x, y)));
+    const extra = got.filter(x => !want.some(y => eq(x, y)));
+    if (!want.length && got.length) return 'Ici, il n’y a aucune solution : la bonne réponse est ∅.';
+    if (miss.length && !extra.length) return 'Ce que tu as trouvé est juste, mais il en manque ' + (miss.length === 1 ? 'une' : miss.length) + '. Cherche bien toutes les solutions.';
+    if (extra.length && !miss.length) return 'Tu as trouvé les bonnes, mais tu en as ajouté qui ne conviennent pas : ' + extra.map(fmtQ).join(' ; ') + '.';
+    return null;
+  }
+
+  /* ======================================================================
+     CHAPITRE 1 : INTERVALLES ET VALEUR ABSOLUE
+     ====================================================================== */
+  const IV = (a, ai, b, bi) => ({ a, ai, b, bi });
+  const chapIntervalles = [
+    { id: 'ineq2int', name: 'Inégalité → intervalle', lv: [1, 2], gen(lv) {
+      const a = ri(-9, 4), b = a + ri(2, 9);
+      const forms = lv === 1 ? ['ab', 'ge', 'lt', 'gt', 'le'] : ['ab', 'rev', 'ge2', 'frac'];
+      const f = pick(forms);
+      let cond, ans, steps;
+      const i1 = Math.random() < .5, i2 = Math.random() < .5;
+      if (f === 'ab' || f === 'rev') {
+        ans = [IV(a, i1, b, i2)];
+        cond = f === 'ab' ? fmt(a) + (i1 ? ' ≤ ' : ' < ') + 'x' + (i2 ? ' ≤ ' : ' < ') + fmt(b)
+          : fmt(b) + (i2 ? ' ≥ ' : ' > ') + 'x' + (i1 ? ' ≥ ' : ' > ') + fmt(a);
+        steps = [(f === 'rev' ? 'On relit dans l’autre sens : ' + fmt(a) + (i1 ? ' ≤ ' : ' < ') + 'x' + (i2 ? ' ≤ ' : ' < ') + fmt(b) + '. ' : '') + 'x est entre ' + fmt(a) + ' et ' + fmt(b) + '.',
+          fmt(a) + (i1 ? ' est compris (≤) : crochet fermé [' : ' est exclu (<) : crochet ouvert ]') + '.',
+          fmt(b) + (i2 ? ' est compris (≤) : crochet fermé ]' : ' est exclu (<) : crochet ouvert [') + '.'];
+      } else if (f === 'ge' || f === 'gt' || f === 'ge2') {
+        const inc = f === 'ge' ? true : f === 'gt' ? false : i1;
+        ans = [IV(a, inc, Infinity, false)];
+        cond = f === 'ge2' ? fmt(a) + (inc ? ' ≤ x' : ' < x') : 'x' + (inc ? ' ≥ ' : ' > ') + fmt(a);
+        steps = ['x est plus grand que ' + fmt(a) + ' : l’intervalle part de ' + fmt(a) + ' et va jusqu’à +∞.', fmt(a) + (inc ? ' est compris : [' : ' est exclu : ]') + '. Côté +∞, le crochet est toujours ouvert.'];
+      } else if (f === 'frac') {
+        const d = pick([2, 4, 5]), n = ri(-9, 9), x0 = n / d;
+        ans = [IV(-Infinity, false, x0, i2)];
+        cond = 'x' + (i2 ? ' ≤ ' : ' < ') + fmt(x0);
+        steps = ['x est plus petit que ' + fmt(x0) + ' : de −∞ jusqu’à ' + fmt(x0) + '.', fmt(x0) + (i2 ? ' est compris : ]' : ' est exclu : [') + '.'];
+      } else {
+        const inc = f === 'le';
+        ans = [IV(-Infinity, false, b, inc)];
+        cond = 'x' + (inc ? ' ≤ ' : ' < ') + fmt(b);
+        steps = ['x est plus petit que ' + fmt(b) + ' : l’intervalle va de −∞ jusqu’à ' + fmt(b) + '.', fmt(b) + (inc ? ' est compris : ]' : ' est exclu : [') + '. Côté −∞, crochet toujours ouvert.'];
+      }
+      return { kind: 'interval', q: 'Écris sous forme d’intervalle l’ensemble des réels x tels que :', math: cond, ans,
+        hint: '≤ ou ≥ : la borne est comprise, crochet tourné vers elle. < ou > : la borne est exclue, crochet tourné vers l’extérieur.',
+        steps: [...steps, 'Réponse : ' + fmtI(ans)], line: [{ I: ans }],
+        diag(v) {
+          const A = normI(v), B = normI(ans);
+          if (A.length === 1 && B.length === 1 && ((B[0].b === Infinity && A[0].a === -Infinity) || (B[0].a === -Infinity && A[0].b === Infinity)))
+            return 'Tu es parti du mauvais côté. ' + (B[0].b === Infinity ? '« x plus grand que » : on va vers +∞.' : '« x plus petit que » : on va vers −∞.');
+          return null;
+        } };
+    } },
+
+    { id: 'appart', name: 'Appartenance à un intervalle', lv: [1, 2], gen(lv) {
+      const a = ri(-8, 3), b = a + ri(3, 8), ai = Math.random() < .5, bi = Math.random() < .5;
+      const I = [IV(a, ai, b, bi)];
+      if (lv === 1) {
+        const c = pick([a, b, a + ri(1, b - a - 1) + .5, b + ri(1, 3), a - ri(1, 3) + .5, a, b]);
+        const yes = inI(c, I);
+        return { kind: 'qcm', q: 'Le nombre ' + fmt(c) + ' appartient-il à l’intervalle ' + fmtI(I) + ' ?', options: ['Oui', 'Non'], ans: yes ? 0 : 1,
+          hint: 'Regarde si ' + fmt(c) + ' est entre les bornes, et si c’est une borne, regarde le crochet.',
+          steps: [eq(c, a) || eq(c, b) ? fmt(c) + ' est une borne de l’intervalle. Le crochet ' + (yes ? 'est tourné vers lui : il est compris.' : 'est tourné vers l’extérieur : il est exclu.')
+            : fmt(c) + (yes ? ' est bien entre ' + fmt(a) + ' et ' + fmt(b) + '.' : ' n’est pas entre ' + fmt(a) + ' et ' + fmt(b) + '.'),
+            'Réponse : ' + (yes ? 'oui, ' + fmt(c) + ' ∈ ' : 'non, ' + fmt(c) + ' ∉ ') + fmtI(I)], line: [{ I, pts: [c] }],
+          diag: () => (eq(c, a) || eq(c, b)) ? 'Attention au crochet : ' + (yes ? '[ ou ] tourné vers le nombre veut dire « compris ».' : 'un crochet tourné vers l’extérieur veut dire « exclu ».') : null };
+      }
+      const cands = shuffle([a, b, a - 1, b + 1, a + .5, b - .5, (a + b) / 2, a - .5]).filter((x, k, s) => s.findIndex(y => eq(x, y)) === k);
+      const good = cands.filter(x => inI(x, I)), bad = cands.filter(x => !inI(x, I));
+      if (!good.length || bad.length < 3) return this.gen(1);
+      const opts = shuffle([good[0], ...bad.slice(0, 3)]);
+      return { kind: 'qcm', q: 'Lequel de ces nombres appartient à ' + fmtI(I) + ' ?', options: opts.map(fmt), ans: opts.findIndex(x => eq(x, good[0])),
+        hint: 'Pour chaque nombre : est-il entre les bornes ? Si c’est une borne, regarde le crochet.',
+        steps: ['Seul ' + fmt(good[0]) + ' est dans l’intervalle.', 'Les autres sont en dehors, ou sont une borne exclue (crochet tourné vers l’extérieur).'], line: [{ I, pts: opts }] };
+    } },
+
+    { id: 'interunion', name: 'Intersection et réunion', lv: [2, 3], gen(lv) {
+      const a = ri(-7, 2), b = a + ri(2, 7), c = ri(a - 2, b + 1), d = c + ri(2, 6);
+      const I = IV(a, Math.random() < .5, b, Math.random() < .5), J = IV(c, Math.random() < .5, d, Math.random() < .5);
+      if (lv === 3 && Math.random() < .5) { I.a = -Infinity; I.ai = false; }
+      const op = lv === 2 ? pick(['∩', '∩', '∪']) : pick(['∩', '∪']);
+      const ans = op === '∩' ? interI(I, J) : normI([I, J]);
+      if (ans.some(K => eq(K.a, K.b))) return this.gen(lv); // pas d'intersection réduite à un point en seconde
+      return { kind: 'interval', q: 'On donne I = ' + fmtI([I]) + ' et J = ' + fmtI([J]) + '. Donne ' + (op === '∩' ? 'I ∩ J (les nombres qui sont dans I ET dans J).' : 'I ∪ J (les nombres qui sont dans I OU dans J).'),
+        ans, hint: 'Dessine les deux intervalles sur une droite graduée, l’un au-dessus de l’autre. ' + (op === '∩' ? 'Garde la partie commune.' : 'Garde tout ce qui est colorié.') + ' Si rien n’est commun, la réponse est ∅.',
+        steps: ['On place I et J sur une droite graduée (voir le dessin).', op === '∩' ? (ans.length ? 'La partie commune va de ' + fmtQ(ans[0].a) + ' à ' + fmtQ(ans[0].b) + '. Pour chaque borne, on garde le crochet de l’intervalle qui la fournit (si les deux ont la même borne, elle est comprise seulement si elle est comprise dans les deux).' : 'Les deux intervalles ne se touchent pas : aucune partie commune.')
+          : (ans.length === 1 ? 'Les deux intervalles se chevauchent : on obtient un seul morceau.' : 'Ils ne se touchent pas : la réunion reste en deux morceaux.'), 'Réponse : ' + fmtI(ans)],
+        line: [{ I: [I], label: 'I' }, { I: [J], label: 'J' }, { I: ans, label: op === '∩' ? 'I ∩ J' : 'I ∪ J', res: true }],
+        diag(v) {
+          if (op === '∩' && sameI(v, normI([I, J]))) return 'Tu as donné la réunion (∪, « ou »). L’intersection ∩, c’est seulement la partie commune (« et »).';
+          if (op === '∪' && sameI(v, interI(I, J))) return 'Tu as donné l’intersection (∩, « et »). La réunion ∪, c’est tout ce qui est dans l’un ou dans l’autre.';
+          return null;
+        } };
+    } },
+
+    { id: 'absval', name: 'Calculer une valeur absolue', lv: [1], gen() {
+      const f = pick(['diff', 'neg', 'dist', 'mix']);
+      let q, math, ans, steps, wrongSign = null;
+      if (f === 'diff') { const a = ri(-9, 9), b = ri(-9, 9); ans = Math.abs(a - b); math = '|' + fmt(a) + ' − ' + par(b) + '|'; steps = [fmt(a) + ' − ' + par(b) + ' = ' + fmt(a - b), '|' + fmt(a - b) + '| = ' + fmt(ans)]; wrongSign = a - b; q = 'Calcule :'; }
+      else if (f === 'neg') { const a = nz(-15, -2), b = ri(1, 9); ans = Math.abs(a) + b; math = '|' + fmt(a) + '| + ' + b; steps = ['|' + fmt(a) + '| = ' + fmt(-a) + ' (la distance de ' + fmt(a) + ' à 0)', fmt(-a) + ' + ' + b + ' = ' + fmt(ans)]; wrongSign = a + b; q = 'Calcule :'; }
+      else if (f === 'dist') { const a = ri(-9, 5), b = ri(-9, 9); ans = Math.abs(a - b); q = 'Quelle est la distance entre les nombres ' + fmt(a) + ' et ' + fmt(b) + ' sur la droite graduée ?'; math = ''; steps = ['distance = |' + fmt(a) + ' − ' + par(b) + '| = |' + fmt(a - b) + '| = ' + fmt(ans)]; wrongSign = a - b; }
+      else { const a = ri(2, 9), b = ri(a + 1, 14); ans = Math.abs(a - b) - Math.abs(-a); math = '|' + a + ' − ' + b + '| − |−' + a + '|'; steps = ['|' + a + ' − ' + b + '| = |' + fmt(a - b) + '| = ' + fmt(b - a), '|−' + a + '| = ' + a, fmt(b - a) + ' − ' + a + ' = ' + fmt(ans)]; q = 'Calcule :'; }
+      return { kind: 'num', q, math, ans, hint: 'La valeur absolue d’un nombre, c’est ce nombre sans son signe : |−5| = 5 et |5| = 5. C’est une distance, donc jamais négative.', steps,
+        diag: v => (wrongSign !== null && eq(v, wrongSign) && wrongSign < 0) ? 'Une valeur absolue est une distance : elle est toujours positive. |' + fmt(wrongSign) + '| = ' + fmt(-wrongSign) + '.' : null };
+    } },
+
+    { id: 'absineq', name: '|x − a| ≤ r en intervalle', lv: [2, 3], gen(lv) {
+      const a = ri(-6, 6), r = ri(1, 6), strict = Math.random() < .4;
+      const plus = Math.random() < .35; // |x + 3| : centre −3
+      const c = plus ? -Math.abs(a) || -2 : a;
+      const inside = lv === 2 || Math.random() < .3;
+      const expr = c < 0 ? '|x + ' + fmt(-c) + '|' : c === 0 ? '|x|' : '|x − ' + fmt(c) + '|';
+      const op = inside ? (strict ? '<' : '≤') : (strict ? '>' : '≥');
+      const ans = inside ? [IV(c - r, !strict, c + r, !strict)] : [IV(-Infinity, false, c - r, !strict), IV(c + r, !strict, Infinity, false)];
+      return { kind: 'interval', q: 'Donne l’ensemble des réels x tels que :', math: expr + ' ' + op + ' ' + r, ans,
+        hint: '|x − a| est la distance entre x et a. ' + (c < 0 ? 'Ici |x + ' + fmt(-c) + '| = |x − (' + fmt(c) + ')|, donc a = ' + fmt(c) + '. ' : '') + (inside ? '« distance ≤ r » : x est PROCHE de a.' : '« distance ≥ r » : x est LOIN de a.'),
+        steps: [expr + ' est la distance entre x et ' + fmt(c) + '.', inside ? 'x est à une distance ' + (strict ? 'strictement inférieure' : 'inférieure ou égale') + ' à ' + r + ' de ' + fmt(c) + ' : entre ' + fmt(c) + ' − ' + r + ' = ' + fmt(c - r) + ' et ' + fmt(c) + ' + ' + r + ' = ' + fmt(c + r) + '.'
+          : 'x est à une distance ' + (strict ? 'strictement supérieure' : 'supérieure ou égale') + ' à ' + r + ' de ' + fmt(c) + ' : à gauche de ' + fmt(c - r) + ' ou à droite de ' + fmt(c + r) + '.', 'Réponse : ' + fmtI(ans)],
+        line: [{ I: ans, center: c }],
+        diag(v) {
+          const insideI = [IV(c - r, !strict, c + r, !strict)];
+          if (!inside && sameI(v, insideI)) return '« ≥ r » veut dire que x est LOIN de ' + fmt(c) + ' : c’est l’extérieur de [' + fmt(c - r) + ' ; ' + fmt(c + r) + '], en deux morceaux.';
+          if (c !== 0 && (sameI(v, [IV(-c - r, !strict, -c + r, !strict)]) || sameI(v, [IV(-Infinity, false, -c - r, !strict), IV(-c + r, !strict, Infinity, false)])))
+            return 'Erreur de centre : ' + expr + ' = |x − (' + fmt(c) + ')|, donc le centre est ' + fmt(c) + ', pas ' + fmt(-c) + '.';
+          if (sameI(v, inside ? [IV(c - r, strict, c + r, strict)] : [IV(-Infinity, false, c - r, strict), IV(c + r, strict, Infinity, false)]))
+            return (strict ? '< ou > : les bornes sont exclues, crochets ouverts.' : '≤ ou ≥ : les bornes sont comprises, crochets fermés.');
+          return null;
+        } };
+    } },
+
+    { id: 'abseq', name: 'Équation |x − a| = r', lv: [2], gen() {
+      const a = ri(-7, 7), r = Math.random() < .15 ? -ri(1, 5) : ri(0, 7);
+      const expr = a < 0 ? '|x + ' + fmt(-a) + '|' : a === 0 ? '|x|' : '|x − ' + fmt(a) + '|';
+      const ans = r < 0 ? [] : r === 0 ? [a] : [a - r, a + r];
+      return { kind: 'set', q: 'Résous l’équation (donne toutes les solutions, séparées par « ; ») :', math: expr + ' = ' + fmt(r), ans,
+        hint: r < 0 ? 'Une distance peut-elle être négative ?' : 'Cherche les nombres situés à une distance ' + r + ' de ' + fmt(a) + ' : un à gauche, un à droite.',
+        steps: r < 0 ? ['Une valeur absolue est toujours positive ou nulle : elle ne peut pas valoir ' + fmt(r) + '.', 'Pas de solution : S = ∅.']
+          : r === 0 ? ['Distance nulle : x = ' + fmt(a) + '.', 'S = {' + fmt(a) + '}']
+          : [expr + ' est la distance entre x et ' + fmt(a) + '.', 'Les nombres à distance ' + r + ' de ' + fmt(a) + ' : ' + fmt(a) + ' − ' + r + ' = ' + fmt(a - r) + ' et ' + fmt(a) + ' + ' + r + ' = ' + fmt(a + r) + '.', 'S = {' + fmt(a - r) + ' ; ' + fmt(a + r) + '}'],
+        diag: v => (r > 0 && v.length === 1 && ans.some(x => eq(x, v[0]))) ? 'Il y a deux nombres à distance ' + r + ' de ' + fmt(a) + ' : un de chaque côté.' : (a !== 0 && r > 0 && v.length === 2 && eq(v[0], -a - r) && eq(v[1], -a + r)) ? 'Erreur de centre : ' + expr + ' = |x − (' + fmt(a) + ')|.' : null };
+    } },
+
+    { id: 'center', name: 'Intervalle → |x − c| ≤ r', lv: [3], gen() {
+      const p = ri(-9, 4), q = p + pick([2, 3, 4, 5, 6, 7, 8, 10]);
+      const c = (p + q) / 2, r = (q - p) / 2;
+      return { kind: 'pair', q: 'Écris « x ∈ [' + fmt(p) + ' ; ' + fmt(q) + '] » sous la forme |x − c| ≤ r. Donne c puis r, séparés par « ; ».', math: '', ans: [c, r],
+        hint: 'c est le centre de l’intervalle (le milieu des deux bornes). r est le rayon : la moitié de la longueur.',
+        steps: ['Centre : c = (' + fmt(p) + ' + ' + fmt(q) + ') ÷ 2 = ' + fmt(c), 'Rayon : r = (' + fmt(q) + ' − ' + par(p) + ') ÷ 2 = ' + fmt(r), 'Donc x ∈ [' + fmt(p) + ' ; ' + fmt(q) + '] ⇔ |x − ' + par(c) + '| ≤ ' + fmt(r) + '.'],
+        line: [{ I: [IV(p, true, q, true)], center: c }],
+        diag: v => eq(v[0], c) && eq(v[1], q - p) ? 'Le centre est bon. Mais le rayon, c’est la MOITIÉ de la longueur : ' + fmt(q - p) + ' ÷ 2.' : eq(v[1], r) && !eq(v[0], c) ? 'Le rayon est bon. Le centre, c’est le milieu : (' + fmt(p) + ' + ' + fmt(q) + ') ÷ 2.' : null };
+    } },
+
+    { id: 'ineqsolve', name: 'Résoudre une inéquation', lv: [2, 3], gen(lv) {
+      const s = ri(-6, 6);
+      let a, b, c, d, txt, A;
+      const op = pick(['<', '≤', '>', '≥']);
+      if (lv === 2) { a = nz(-6, 6); if (a === 1) a = -3; b = ri(-9, 9); c = a * s + b; txt = lin(a, b) + ' ' + op + ' ' + fmt(c); A = a; }
+      else { a = nz(-6, 6); c = nz(-6, 6); while (c === a) c = nz(-6, 6); b = ri(-9, 9); d = (a - c) * s + b; txt = lin(a, b) + ' ' + op + ' ' + lin(c, d); A = a - c; }
+      const flip = A < 0;
+      const big = (op === '>' || op === '≥') !== flip; // x > s ?
+      const inc = op === '≤' || op === '≥';
+      const ans = big ? [IV(s, inc, Infinity, false)] : [IV(-Infinity, false, s, inc)];
+      const opf = flip ? { '<': '>', '>': '<', '≤': '≥', '≥': '≤' }[op] : op;
+      const st = lv === 2 ? [lin(a, 0) + ' ' + op + ' ' + fmt(c) + ' − ' + par(b) + ' = ' + fmt(c - b), A < 0 ? 'On divise par ' + fmt(A) + ', un nombre NÉGATIF : on change le sens de l’inégalité.' : 'On divise par ' + fmt(A) + ' (positif) : le sens ne change pas.', 'x ' + opf + ' ' + fmt(s)]
+        : ['On regroupe les x à gauche et les nombres à droite : ' + lin(A, 0) + ' ' + op + ' ' + fmt(d - b), A < 0 ? 'On divise par ' + fmt(A) + ', NÉGATIF : on change le sens.' : 'On divise par ' + fmt(A) + ' (positif) : le sens ne change pas.', 'x ' + opf + ' ' + fmt(s)];
+      return { kind: 'interval', q: 'Résous l’inéquation et donne l’ensemble des solutions sous forme d’intervalle :', math: txt, ans,
+        hint: 'Isole x comme dans une équation. Attention : si tu multiplies ou divises par un nombre négatif, tu dois changer le sens de l’inégalité.',
+        steps: [...st, 'S = ' + fmtI(ans)], line: [{ I: ans }],
+        diag(v) {
+          const other = big ? [IV(-Infinity, false, s, inc)] : [IV(s, inc, Infinity, false)];
+          if (sameI(v, other) || sameI(v, big ? [IV(-Infinity, false, s, !inc)] : [IV(s, !inc, Infinity, false)]))
+            return flip ? 'Le nombre est bon, mais tu as divisé par ' + fmt(A) + ' qui est NÉGATIF : il faut changer le sens de l’inégalité.' : 'Le nombre est bon, mais l’intervalle est du mauvais côté : relis ton signe < ou >.';
+          const A2 = normI(v);
+          if (A2.length === 1 && lv === 2) { const e = (c + b) / a; const end = isFinite(A2[0].a) ? A2[0].a : A2[0].b; if (eq(end, e) && !eq(e, s)) return 'Quand tu fais passer ' + fmt(b) + ' de l’autre côté, il change de signe : on calcule ' + fmt(c) + ' − ' + par(b) + '.'; }
+          return null;
+        } };
+    } }
+  ];
+
+  /* ======================================================================
+     CHAPITRE 2 : FONCTIONS (partie 1)
+     ====================================================================== */
+  // courbe affine par morceaux sur [−5 ; 5], sommets entiers
+  function makeCurve() {
+    for (let t = 0; t < 200; t++) {
+      const pts = [[-5, ri(-3, 3)]];
+      let dir = Math.random() < .5 ? 1 : -1;
+      while (pts[pts.length - 1][0] < 5) {
+        const [x, y] = pts[pts.length - 1];
+        let len = Math.min(ri(2, 4), 5 - x), sl = pick([1, 1, 2]) * dir;
+        let y2 = y + sl * len;
+        if (Math.abs(y2) > 5) { sl = dir; y2 = y + sl * len; }
+        if (Math.abs(y2) > 5) { len = 1; y2 = y + sl; }
+        if (Math.abs(y2) > 5) { dir = -dir; continue; }
+        pts.push([x + len, y2]); dir = -dir;
+      }
+      if (pts.length >= 3 && pts.length <= 5) return pts;
+    }
+    return [[-5, -2], [-1, 2], [3, -2], [5, 0]];
+  }
+  const fAt = (pts, x) => { for (let k = 0; k < pts.length - 1; k++) { const [x1, y1] = pts[k], [x2, y2] = pts[k + 1]; if (x >= x1 - EPS && x <= x2 + EPS) return y1 + (y2 - y1) * (x - x1) / (x2 - x1); } return NaN; };
+  function solveEq(pts, m) {
+    const s = [];
+    for (let k = 0; k < pts.length - 1; k++) {
+      const [x1, y1] = pts[k], [x2, y2] = pts[k + 1];
+      if ((y1 - m) * (y2 - m) <= 0 && y1 !== y2) { const x = x1 + (m - y1) * (x2 - x1) / (y2 - y1); if (!s.some(z => eq(z, x))) s.push(x); }
+    }
+    return s.sort((a, b) => a - b);
+  }
+  function solveIneq(pts, m, op) { // op : '>' '≥' '<' '≤'
+    const xs = [...new Set([...pts.map(p => p[0]), ...solveEq(pts, m)])].sort((a, b) => a - b);
+    const ok = y => op === '>' ? y > m + EPS : op === '≥' ? y > m - EPS : op === '<' ? y < m - EPS : y < m + EPS;
+    const L = [];
+    for (let k = 0; k < xs.length - 1; k++) {
+      const mid = (xs[k] + xs[k + 1]) / 2;
+      if (ok(fAt(pts, mid))) L.push(IV(xs[k], ok(fAt(pts, xs[k])), xs[k + 1], ok(fAt(pts, xs[k + 1]))));
+    }
+    return normI(L);
+  }
+  const halfOK = x => Math.abs(x * 2 - Math.round(x * 2)) < EPS;
+
+  const chapFonctions = [
+    { id: 'image', name: 'Calculer une image', lv: [1, 2], gen(lv) {
+      let a, b, c, k, expr, val, alt = null, altMsg = '';
+      if (lv === 1 && Math.random() < .5) { a = nz(-5, 5); b = ri(-9, 9); k = ri(-5, 5); expr = lin(a, b); val = a * k + b; }
+      else {
+        a = lv === 1 ? pick([1, 1, 2, -1]) : pick([1, 2, 3, -1, -2]); b = ri(-5, 5); c = ri(-9, 9); k = nz(-4, -1);
+        expr = quad(a, b, c); val = a * k * k + b * k + c;
+        if (a > 0) { alt = -a * k * k + b * k + c; altMsg = 'Attention : (' + fmt(k) + ')² = ' + fmt(k * k) + ', pas ' + fmt(-k * k) + '. Mets des parenthèses quand tu remplaces x par un nombre négatif.'; }
+        else { alt = -a * k * k + b * k + c; altMsg = 'Avec ' + (a === -1 ? '−x²' : fmt(a) + 'x²') + ' : on calcule d’abord x² = (' + fmt(k) + ')² = ' + fmt(k * k) + ', puis on multiplie par ' + fmt(a) + '.'; }
+      }
+      const sub = expr.replace(/x/g, '(' + fmt(k) + ')');
+      return { kind: 'num', q: 'Soit f la fonction définie par f(x) = ' + expr + '. Calcule l’image de ' + fmt(k) + ' par f, c’est-à-dire f(' + fmt(k) + ').', math: '', ans: val,
+        hint: 'Remplace chaque x par (' + fmt(k) + ') avec des parenthèses, puis calcule : d’abord les puissances, puis les multiplications, puis les additions.',
+        steps: ['f(' + fmt(k) + ') = ' + sub, '= ' + fmt(val)], diag: v => (alt !== null && eq(v, alt)) ? altMsg : null };
+    } },
+
+    { id: 'antecedent', name: 'Chercher un antécédent', lv: [1, 2], gen(lv) {
+      if (lv === 1) {
+        const a = nz(-5, 5), b = ri(-9, 9), s = ri(-6, 6), y = a * s + b;
+        return { kind: 'num', q: 'Soit f(x) = ' + lin(a, b) + '. Trouve l’antécédent de ' + fmt(y) + ' par f.', math: '', ans: s,
+          hint: 'Un antécédent de ' + fmt(y) + ', c’est un nombre x tel que f(x) = ' + fmt(y) + '. Résous l’équation ' + lin(a, b) + ' = ' + fmt(y) + '.',
+          steps: ['On résout ' + lin(a, b) + ' = ' + fmt(y), lin(a, 0) + ' = ' + fmt(y) + ' − ' + par(b) + ' = ' + fmt(y - b), 'x = ' + fmt(y - b) + ' ÷ ' + par(a) + ' = ' + fmt(s), 'Vérification : f(' + fmt(s) + ') = ' + fmt(y) + ' ✓'],
+          diag: v => eq(v, a * y + b) ? 'Tu as calculé l’image de ' + fmt(y) + ' (f(' + fmt(y) + ')). Ici on cherche x tel que f(x) = ' + fmt(y) + ' : c’est une équation à résoudre.' : null };
+      }
+      const c = ri(-6, 6), r = Math.random() < .15 ? -ri(1, 4) : pick([0, 1, 2, 3, 4, 5]); const y = c + (r < 0 ? r : r * r);
+      const ans = r < 0 ? [] : r === 0 ? [0] : [-r, r];
+      const expr = quad(1, 0, c);
+      return { kind: 'set', q: 'Soit f(x) = ' + expr + '. Donne tous les antécédents de ' + fmt(y) + ' par f (séparés par « ; », ou ∅ s’il n’y en a pas).', math: '', ans,
+        hint: 'Résous x² ' + sgn(c, false) + ' = ' + fmt(y) + ', donc x² = ' + fmt(y - c) + '. Combien de nombres ont pour carré ' + fmt(y - c) + ' ?',
+        steps: ['On résout ' + expr + ' = ' + fmt(y), 'x² = ' + fmt(y - c), y - c < 0 ? 'Un carré est toujours positif : pas de solution.' : y - c === 0 ? 'x = 0' : 'x = √' + fmt(y - c) + ' = ' + r + ' ou x = −√' + fmt(y - c) + ' = −' + r, 'Antécédents : ' + (ans.length ? ans.map(fmt).join(' ; ') : 'aucun (∅)')],
+        diag: v => (ans.length === 2 && v.length === 1 && eq(Math.abs(v[0]), r)) ? 'x² = ' + fmt(r * r) + ' a DEUX solutions : ' + r + ' et −' + r + ' (car (−' + r + ')² = ' + r * r + ' aussi).' : null };
+    } },
+
+    { id: 'graph', name: 'Lecture graphique', lv: [1, 2, 3], gen(lv) {
+      for (let t = 0; t < 60; t++) {
+        const pts = makeCurve();
+        const base = { graph: pts, gtitle: 'Courbe de f sur [−5 ; 5]' };
+        if (lv === 1) {
+          const k = ri(-5, 5), y = fAt(pts, k);
+          if (!Number.isInteger(y)) continue;
+          const back = solveEq(pts, k);
+          return { ...base, kind: 'num', q: 'Voici la courbe d’une fonction f. Lis l’image de ' + fmt(k) + ' par f.', ans: y,
+            hint: 'Pars de x = ' + fmt(k) + ' sur l’axe horizontal, monte ou descends jusqu’à la courbe, puis lis la hauteur sur l’axe vertical.',
+            steps: ['On part de ' + fmt(k) + ' sur l’axe des abscisses (horizontal).', 'On rejoint la courbe, puis on lit l’ordonnée : f(' + fmt(k) + ') = ' + fmt(y) + '.'], mark: { x: k, y },
+            diag: v => back.some(z => eq(z, v)) && !eq(v, y) ? 'Tu as lu dans le mauvais sens : tu as cherché un antécédent. L’image se lit sur l’axe VERTICAL, au-dessus ou au-dessous de x = ' + fmt(k) + '.' : null };
+        }
+        const kind = lv === 2 ? pick(['ante', 'max', 'nb']) : pick(['ineq', 'croiss', 'ineq']);
+        if (kind === 'ante') {
+          const m = ri(-4, 4), s = solveEq(pts, m);
+          if (s.length < 2 || !s.every(halfOK)) continue;
+          return { ...base, kind: 'set', q: 'Lis graphiquement tous les antécédents de ' + fmt(m) + ' par f (séparés par « ; »).', ans: s,
+            hint: 'Trace la droite horizontale y = ' + fmt(m) + '. Les antécédents sont les abscisses des points où elle coupe la courbe.',
+            steps: ['On trace la droite horizontale y = ' + fmt(m) + '.', 'Elle coupe la courbe ' + s.length + ' fois.', 'Antécédents : ' + s.map(fmtQ).join(' ; ')], hline: m,
+            diag: v => v.length === 1 && eq(v[0], fAt(pts, m)) ? 'Tu as lu l’image de ' + fmt(m) + '. Un antécédent de ' + fmt(m) + ' se lit sur l’axe horizontal, là où la courbe est à la hauteur ' + fmt(m) + '.' : null };
+        }
+        if (kind === 'max') {
+          const isMax = Math.random() < .5, ys = pts.map(p => p[1]), v = isMax ? Math.max(...ys) : Math.min(...ys);
+          const at = pts.filter(p => p[1] === v).map(p => p[0]);
+          if (at.length > 1) continue;
+          return { ...base, kind: 'pair', q: 'Quel est le ' + (isMax ? 'maximum' : 'minimum') + ' de f sur [−5 ; 5], et pour quelle valeur de x est-il atteint ? Réponds « valeur ; x ».', ans: [v, at[0]],
+            hint: 'Cherche le point le plus ' + (isMax ? 'haut' : 'bas') + ' de la courbe. Le ' + (isMax ? 'maximum' : 'minimum') + ' est sa hauteur (y), atteint en son abscisse (x).',
+            steps: ['Le point le plus ' + (isMax ? 'haut' : 'bas') + ' de la courbe est (' + fmt(at[0]) + ' ; ' + fmt(v) + ').', 'Le ' + (isMax ? 'maximum' : 'minimum') + ' de f est ' + fmt(v) + ', atteint en x = ' + fmt(at[0]) + '.'], mark: { x: at[0], y: v },
+            diag: w => eq(w[0], at[0]) && eq(w[1], v) ? 'Tu as inversé : le ' + (isMax ? 'maximum' : 'minimum') + ' est une valeur de y (' + fmt(v) + '), atteinte en x = ' + fmt(at[0]) + '.' : null };
+        }
+        if (kind === 'nb') {
+          const m = ri(-4, 4), s = solveEq(pts, m);
+          if (s.some(x => pts.some(p => eq(p[0], x) && p[1] === m && p[0] > -5 && p[0] < 5))) continue; // pas de contact tangent
+          return { ...base, kind: 'num', q: 'Combien de solutions l’équation f(x) = ' + fmt(m) + ' a-t-elle sur [−5 ; 5] ?', ans: s.length,
+            hint: 'Trace la droite horizontale y = ' + fmt(m) + ' et compte les points d’intersection avec la courbe.',
+            steps: ['On trace y = ' + fmt(m) + '.', 'Elle coupe la courbe en ' + s.length + ' point' + (s.length > 1 ? 's' : '') + '.', 'Donc ' + s.length + ' solution' + (s.length > 1 ? 's' : '') + '.'], hline: m };
+        }
+        if (kind === 'ineq') {
+          const m = ri(-3, 3), op = pick(['≥', '>', '≤', '<']), sol = solveIneq(pts, m, op);
+          if (!sol.length || sol.some(I => eq(I.a, I.b)) || !sol.every(I => halfOK(I.a) && halfOK(I.b))) continue;
+          return { ...base, kind: 'interval', q: 'Résous graphiquement f(x) ' + op + ' ' + fmt(m) + ' sur [−5 ; 5].', ans: sol,
+            hint: 'Trace la droite y = ' + fmt(m) + '. Garde les x pour lesquels la courbe est ' + (op === '≥' || op === '>' ? 'AU-DESSUS' : 'AU-DESSOUS') + ' de cette droite' + (op === '≥' || op === '≤' ? ' ou dessus' : '') + '.',
+            steps: ['On trace y = ' + fmt(m) + '.', 'La courbe est ' + (op === '≥' || op === '>' ? 'au-dessus' : 'au-dessous') + ' de la droite pour les x en couleur.', (op === '≥' || op === '≤') ? 'Inégalité large : les points d’intersection sont compris.' : 'Inégalité stricte : les points d’intersection sont exclus.', 'S = ' + fmtI(sol)], hline: m, line: [{ I: sol }] };
+        }
+        if (kind === 'croiss') {
+          const up = Math.random() < .5;
+          const L = normI(pts.slice(0, -1).map((p, k) => [p, pts[k + 1]]).filter(([p, q]) => up ? q[1] > p[1] : q[1] < p[1]).map(([p, q]) => IV(p[0], true, q[0], true)));
+          if (!L.length) continue;
+          return { ...base, kind: 'interval', q: 'Sur quel(s) intervalle(s) la fonction f est-elle ' + (up ? 'croissante' : 'décroissante') + ' ? (Utilise ∪ s’il y a plusieurs morceaux.)', ans: L,
+            hint: 'Parcours la courbe de gauche à droite : là où elle ' + (up ? 'monte' : 'descend') + ', f est ' + (up ? 'croissante' : 'décroissante') + '. Les bornes sont des abscisses (x).',
+            steps: ['De gauche à droite, la courbe ' + (up ? 'monte' : 'descend') + ' sur : ' + fmtI(L) + '.', 'Les intervalles de variation s’écrivent avec des crochets fermés et des valeurs de x.'],
+            diag: v => { const A = normI(v); return A.length && A.every(I => pts.some(p => eq(p[1], I.a)) || pts.some(p => eq(p[1], I.b))) && !sameI(A, L) ? 'Les bornes d’un intervalle de variation sont des valeurs de x (axe horizontal), pas de y.' : null; } };
+        }
+      }
+      return this.gen(1);
+    } },
+
+    { id: 'variations', name: 'Tableau de variations', lv: [2, 3], gen(lv) {
+      const a = -ri(3, 6), b = ri(-1, 2), c = ri(4, 7);
+      const up = Math.random() < .5;
+      const fa = ri(-4, 4), fb = up ? fa + ri(2, 6) : fa - ri(2, 6), fc = up ? fb - ri(2, 7) : fb + ri(2, 7);
+      const table = { xs: [a, b, c], ys: [fa, fb, fc], up };
+      const f = lv === 2 ? pick(['cmp', 'cmp', 'ext']) : pick(['cmp2', 'ext2', 'cmp']);
+      const word = (u, v) => 'f(' + fmt(u) + ') ? f(' + fmt(v) + ')';
+      if (f === 'cmp' || f === 'cmp2') {
+        let u, v, ans, why;
+        if (f === 'cmp') {
+          const left = Math.random() < .5; const lo = left ? a : b, hi = left ? b : c;
+          u = lo + ri(0, Math.floor((hi - lo) / 2) - 1) + .5; v = u + ri(1, Math.max(1, Math.floor((hi - u) - .5)));
+          if (v > hi) v = hi;
+          const inc = left ? up : !up;
+          ans = inc ? 0 : 1; why = 'Sur [' + fmt(lo) + ' ; ' + fmt(hi) + '], f est ' + (inc ? 'croissante : elle garde l’ordre. ' + fmt(u) + ' < ' + fmt(v) + ' donc f(' + fmt(u) + ') < f(' + fmt(v) + ').' : 'décroissante : elle inverse l’ordre. ' + fmt(u) + ' < ' + fmt(v) + ' donc f(' + fmt(u) + ') > f(' + fmt(v) + ').');
+        } else { u = a + .5; v = c - .5; ans = 3; why = fmt(u) + ' et ' + fmt(v) + ' ne sont pas dans le même intervalle de variation : f monte puis descend (ou l’inverse), on ne peut pas comparer avec le seul tableau.'; }
+        return { kind: 'qcm', table, q: 'Voici le tableau de variations de f. Compare f(' + fmt(u) + ') et f(' + fmt(v) + ').', options: ['f(' + fmt(u) + ') < f(' + fmt(v) + ')', 'f(' + fmt(u) + ') > f(' + fmt(v) + ')', 'f(' + fmt(u) + ') = f(' + fmt(v) + ')', 'On ne peut pas savoir'], ans,
+          hint: 'Regarde si ' + fmt(u) + ' et ' + fmt(v) + ' sont dans le même intervalle. Croissante : même ordre. Décroissante : ordre inversé.', steps: [why],
+          diag: k => (ans < 2 && k === 1 - ans) ? 'Rappel : une fonction décroissante INVERSE l’ordre, une fonction croissante le GARDE.' : null };
+      }
+      const isMax = f === 'ext' ? up : !up; // extremum en b
+      if (f === 'ext2') {
+        const wantMax = Math.random() < .5; const ys = [fa, fb, fc]; const val = wantMax ? Math.max(...ys) : Math.min(...ys);
+        return { kind: 'num', table, q: 'D’après le tableau, quel est le ' + (wantMax ? 'maximum' : 'minimum') + ' de f sur [' + fmt(a) + ' ; ' + fmt(c) + '] ?', ans: val,
+          hint: 'Compare les valeurs de la ligne du bas (les f(x)), y compris celles des extrémités.', steps: ['Valeurs possibles : f(' + fmt(a) + ') = ' + fmt(fa) + ', f(' + fmt(b) + ') = ' + fmt(fb) + ', f(' + fmt(c) + ') = ' + fmt(fc) + '.', 'Le ' + (wantMax ? 'plus grand' : 'plus petit') + ' est ' + fmt(val) + '.'],
+          diag: v => [a, b, c].some(x => eq(x, v)) ? 'Le ' + (wantMax ? 'maximum' : 'minimum') + ' est une valeur de f (ligne du bas), pas une valeur de x.' : null };
+      }
+      return { kind: 'num', table, q: 'D’après le tableau, quel est le ' + (isMax ? 'maximum' : 'minimum') + ' de f sur [' + fmt(a) + ' ; ' + fmt(b) + '] ?', ans: isMax ? Math.max(fa, fb) : Math.min(fa, fb),
+        hint: 'Sur [' + fmt(a) + ' ; ' + fmt(b) + '], f est ' + (up ? 'croissante' : 'décroissante') + '. Où est-elle la plus ' + (isMax ? 'haute' : 'basse') + ' ?', steps: ['Sur [' + fmt(a) + ' ; ' + fmt(b) + '], f ' + (up ? 'monte' : 'descend') + ' de ' + fmt(fa) + ' à ' + fmt(fb) + '.', 'Le ' + (isMax ? 'maximum' : 'minimum') + ' est ' + fmt(isMax ? Math.max(fa, fb) : Math.min(fa, fb)) + '.'],
+        diag: v => [a, b].some(x => eq(x, v)) ? 'Le ' + (isMax ? 'maximum' : 'minimum') + ' est une valeur de f (ligne du bas), pas une valeur de x.' : null };
+    } },
+
+    { id: 'appcourbe', name: 'Point sur la courbe', lv: [1], gen() {
+      const quadF = Math.random() < .5;
+      const a = nz(-4, 4), b = ri(-6, 6), p = nz(-4, 4);
+      const expr = quadF ? quad(1, 0, b) : lin(a, b), val = quadF ? p * p + b : a * p + b;
+      const yes = Math.random() < .5, q = yes ? val : val + pick([-2, -1, 1, 2, -2 * p * p]);
+      return { kind: 'qcm', q: 'Le point A(' + fmt(p) + ' ; ' + fmt(q) + ') appartient-il à la courbe de f(x) = ' + expr + ' ?', options: ['Oui', 'Non'], ans: yes ? 0 : 1,
+        hint: 'Calcule f(' + fmt(p) + ') et compare avec l’ordonnée de A.', steps: ['f(' + fmt(p) + ') = ' + expr.replace(/x/g, '(' + fmt(p) + ')') + ' = ' + fmt(val), yes ? 'C’est bien l’ordonnée de A : A est sur la courbe.' : fmt(val) + ' ≠ ' + fmt(q) + ' : A n’est pas sur la courbe.'] };
+    } },
+
+    { id: 'domain', name: 'Ensemble de définition', lv: [2, 3], gen(lv) {
+      const a = nz(-6, 6);
+      const f = lv === 2 ? pick(['inv', 'sqrt']) : pick(['inv2', 'sqrt2', 'sqrtneg']);
+      let expr, ans, steps, diag = null;
+      const xa = a < 0 ? 'x + ' + fmt(-a) : 'x − ' + fmt(a);
+      if (f === 'inv') { expr = '1 / (' + xa + ')'; ans = [IV(-Infinity, false, a, false), IV(a, false, Infinity, false)]; steps = ['On ne peut pas diviser par 0.', xa + ' = 0 ⇔ x = ' + fmt(a) + '.', 'D = ℝ \\ {' + fmt(a) + '} = ]−∞ ; ' + fmt(a) + '[ ∪ ]' + fmt(a) + ' ; +∞[']; }
+      else if (f === 'sqrt') { expr = '√(' + xa + ')'; ans = [IV(a, true, Infinity, false)]; steps = ['Une racine carrée n’existe que pour un nombre positif ou nul.', xa + ' ≥ 0 ⇔ x ≥ ' + fmt(a) + '.', 'D = [' + fmt(a) + ' ; +∞['];
+        diag = v => sameI(v, [IV(a, false, Infinity, false)]) ? '√0 = 0 existe : ' + fmt(a) + ' est compris, crochet fermé.' : null; }
+      else if (f === 'inv2') { const k = pick([2, 3, 4]), s = ri(-4, 4); const b = -k * s; expr = '3 / (' + lin(k, b) + ')'; ans = [IV(-Infinity, false, s, false), IV(s, false, Infinity, false)]; steps = [lin(k, b) + ' = 0 ⇔ x = ' + fmt(s) + '.', 'D = ℝ \\ {' + fmt(s) + '} = ]−∞ ; ' + fmt(s) + '[ ∪ ]' + fmt(s) + ' ; +∞[']; }
+      else if (f === 'sqrt2') { const k = pick([2, 3, 4]), s = ri(-4, 4); const b = -k * s; expr = '√(' + lin(k, b) + ')'; ans = [IV(s, true, Infinity, false)]; steps = [lin(k, b) + ' ≥ 0 ⇔ x ≥ ' + fmt(s) + ' (on divise par ' + k + ', positif).', 'D = [' + fmt(s) + ' ; +∞[']; }
+      else { const b = ri(-5, 6); expr = '√(' + fmt(b) + ' − x)'; ans = [IV(-Infinity, false, b, true)]; steps = [fmt(b) + ' − x ≥ 0 ⇔ x ≤ ' + fmt(b) + '.', 'D = ]−∞ ; ' + fmt(b) + ']'];
+        diag = v => sameI(v, [IV(b, true, Infinity, false)]) ? fmt(b) + ' − x ≥ 0 donne −x ≥ ' + fmt(-b) + ', puis x ≤ ' + fmt(b) + ' (on change le sens en multipliant par −1).' : null; }
+      return { kind: 'interval', q: 'Donne l’ensemble de définition D de la fonction f(x) = ' + expr + '.', math: '', ans,
+        hint: f.startsWith('inv') ? 'Quelle valeur de x rendrait le dénominateur nul ? Elle est interdite. Tu peux écrire R\\{a}.' : 'Ce qui est sous la racine doit être positif ou nul : résous cette inéquation.',
+        steps, diag: diag || (v => f.startsWith('inv') && normI(v).length === 1 ? 'Seule une valeur est interdite : D est tout ℝ sauf ce nombre (deux morceaux, ou R\\{…}).' : null) };
+    } }
+  ];
+
+  /* ======================================================================
+     CHAPITRE 3 : ARITHMÉTIQUE
+     ====================================================================== */
+  const PRIMES = [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127];
+  const TRAPS = [51, 57, 87, 91, 93, 111, 117, 119, 121, 133, 143, 161, 169, 187, 203, 209, 221];
+  const chapArith = [
+    { id: 'divides', name: 'Multiple ou diviseur ?', lv: [1], gen() {
+      const b = ri(3, 13), k = ri(4, 19), yes = Math.random() < .5, a = yes ? b * k : b * k + pick([1, 2, -1]);
+      const form = pick(['mult', 'div']);
+      return { kind: 'qcm', q: form === 'mult' ? fmt(a) + ' est-il un multiple de ' + b + ' ?' : b + ' divise-t-il ' + fmt(a) + ' ?', options: ['Oui', 'Non'], ans: yes ? 0 : 1,
+        hint: 'Fais la division de ' + a + ' par ' + b + ' : tombe-t-elle juste (reste 0) ?',
+        steps: [yes ? a + ' = ' + b + ' × ' + k + ' : le reste est 0.' : a + ' = ' + b + ' × ' + Math.floor(a / b) + ' + ' + (a - b * Math.floor(a / b)) + ' : le reste n’est pas 0.', yes ? 'Donc oui : ' + a + ' est un multiple de ' + b + ' (et ' + b + ' divise ' + a + ').' : 'Donc non.'] };
+    } },
+
+    { id: 'divisors', name: 'Liste des diviseurs', lv: [2], gen() {
+      const n = pick([12, 18, 20, 24, 28, 30, 32, 36, 40, 42, 45, 48, 50, 54, 56, 60, 63, 64, 72, 75, 80, 84, 90, 96, 100]);
+      const d = []; for (let k = 1; k <= n; k++) if (n % k === 0) d.push(k);
+      const pairs = d.filter(x => x * x <= n).map(x => x + ' × ' + n / x);
+      return { kind: 'set', q: 'Donne la liste de tous les diviseurs positifs de ' + n + ' (séparés par « ; »).', math: '', ans: d,
+        hint: 'Cherche les produits qui donnent ' + n + ' : 1 × ' + n + ', 2 × …, 3 × … Chaque produit te donne deux diviseurs. Arrête-toi quand les facteurs se croisent.',
+        steps: ['On cherche toutes les façons d’écrire ' + n + ' comme un produit :', pairs.join(' ; '), 'Diviseurs : ' + d.join(' ; ') + ' (' + d.length + ' diviseurs).'],
+        diag(v) { if (!v.some(x => x === 1) || !v.some(x => x === n)) return 'N’oublie pas 1 et ' + n + ' lui-même : ce sont toujours des diviseurs de ' + n + '.'; return null; } };
+    } },
+
+    { id: 'prime', name: 'Nombre premier ?', lv: [1, 2], gen(lv) {
+      const yes = Math.random() < .45;
+      const n = yes ? pick(lv === 1 ? PRIMES.slice(0, 12) : PRIMES) : pick(lv === 1 ? [51, 57, 87, 91, 93, 111, 117] : TRAPS);
+      const f = factorize(n);
+      const lim = Math.floor(Math.sqrt(n)), tests = [2, 3, 5, 7, 11].filter(p => p <= lim);
+      return { kind: 'qcm', q: 'Le nombre ' + n + ' est-il premier ?', options: ['Oui', 'Non'], ans: yes ? 0 : 1,
+        hint: 'Un nombre premier n’a que deux diviseurs : 1 et lui-même. Teste les divisions par 2, 3, 5, 7, 11… (jusqu’à √' + n + ' ≈ ' + Math.sqrt(n).toFixed(1).replace('.', ',') + ').',
+        steps: yes ? ['On teste les nombres premiers jusqu’à √' + n + ' ≈ ' + Math.sqrt(n).toFixed(1).replace('.', ',') + ' : ' + tests.join(', ') + '.', 'Aucun ne divise ' + n + ' : ' + n + ' est premier.']
+          : [n + ' = ' + f.map(([p, e]) => e === 1 ? p : p + '^' + e).join(' × ').replace(/\^2/g, '²') + '.', 'Il a d’autres diviseurs que 1 et ' + n + ' : il n’est pas premier.'],
+        diag: k => (!yes && k === 0) ? 'Piège classique : ' + n + ' ressemble à un nombre premier, mais ' + n + ' = ' + f.map(([p, e]) => p + (e > 1 ? '²' : '')).join(' × ') + '. Pense à tester 3 (somme des chiffres), 7, 11, 13…' : null };
+    } },
+
+    { id: 'factor', name: 'Décomposition en facteurs premiers', lv: [2, 3], gen(lv) {
+      let n, f;
+      do {
+        const ps = lv === 2 ? [2, 3, 5] : [2, 3, 5, 7, 11];
+        n = 1; for (const p of ps) n *= p ** (p === 2 ? ri(0, 4) : ri(0, lv === 2 ? 2 : 2));
+        f = factorize(n);
+      } while (n < 24 || n > (lv === 2 ? 600 : 3000) || f.length < 2);
+      const chain = []; let m = n; for (const [p, e] of f) for (let i = 0; i < e; i++) { chain.push(m + ' = ' + p + ' × ' + m / p); m /= p; }
+      return { kind: 'factors', q: 'Décompose ' + n + ' en produit de facteurs premiers.', math: '', ans: f,
+        hint: 'Divise ' + n + ' par le plus petit nombre premier possible (2, puis 3, puis 5…), et recommence avec le quotient jusqu’à obtenir 1.',
+        steps: [...chain, n + ' = ' + fmtFactors(f)],
+        verify: v => { const prod = v.reduce((s, [p, e]) => s * p ** e, 1); return prod === n && v.every(([p]) => isPrime(p)); },
+        diag(v) {
+          const prod = v.reduce((s, [p, e]) => s * p ** e, 1);
+          if (prod !== n) return 'Ton produit vaut ' + prod + ', pas ' + n + '. Refais tes divisions.';
+          const bad = v.filter(([p]) => !isPrime(p)).map(([p]) => p);
+          if (bad.length) return 'Le produit est juste, mais ce n’est pas fini : ' + bad.join(', ') + (bad.length > 1 ? ' ne sont pas premiers' : ' n’est pas premier') + '. Il faut continuer à décomposer.';
+          return null;
+        } };
+    } },
+
+    { id: 'irred', name: 'Fraction irréductible', lv: [2], gen() {
+      let p, q; do { p = ri(1, 9); q = ri(2, 11); } while (gcd(p, q) !== 1 || p === q);
+      const g = pick([4, 6, 8, 9, 12, 14, 15, 18, 21, 24]), A = p * g, B = q * g;
+      return { kind: 'frac', q: 'Écris la fraction ' + A + '/' + B + ' sous forme irréductible.', math: '', ans: [p, q],
+        hint: 'Cherche un diviseur commun à ' + A + ' et ' + B + ' (2, 3, 5, 7…) et simplifie. Recommence tant que c’est possible.',
+        steps: [A + ' = ' + p + ' × ' + g + ' et ' + B + ' = ' + q + ' × ' + g + '.', 'On simplifie par ' + g + ' : ' + A + '/' + B + ' = ' + fmtFrac(p, q) + '.', p + ' et ' + q + ' n’ont plus de diviseur commun (à part 1) : c’est irréductible.'],
+        verify: v => v.n * q === v.d * p && gcd(v.n, v.d) === 1 && v.d > 0,
+        diag: v => (v.n * q === v.d * p) ? 'C’est bien égal, mais on peut encore simplifier par ' + gcd(v.n, v.d) + '.' : 'Ta fraction n’est pas égale à ' + A + '/' + B + ' : vérifie que tu divises le haut ET le bas par le même nombre.' };
+    } },
+
+    { id: 'bigmult', name: 'Plus grand multiple', lv: [2], gen() {
+      const a = ri(6, 23), b = ri(80, 400), q = Math.floor(b / a);
+      return { kind: 'num', q: 'Quel est le plus grand multiple de ' + a + ' inférieur ou égal à ' + b + ' ?', math: '', ans: q * a,
+        hint: 'Divise ' + b + ' par ' + a + ' : garde la partie entière du quotient, puis multiplie-la par ' + a + '.',
+        steps: [b + ' ÷ ' + a + ' ≈ ' + (b / a).toFixed(2).replace('.', ',') + ' : partie entière ' + q + '.', q + ' × ' + a + ' = ' + q * a + ' ≤ ' + b + ', et ' + (q + 1) + ' × ' + a + ' = ' + (q + 1) * a + ' > ' + b + '.', 'Réponse : ' + q * a],
+        diag: v => v === q ? 'Tu as donné le quotient (' + q + '). Le multiple, c’est ' + q + ' × ' + a + '.' : v === (q + 1) * a ? (q + 1) * a + ' dépasse ' + b + ' : prends le multiple juste avant.' : null };
+    } },
+
+    { id: 'parity', name: 'Pair, impair, raisonnement', lv: [3], gen() {
+      const bank = [
+        ['Si n est un entier impair, alors n² est :', ['pair', 'impair', 'ça dépend de n'], 1, 'n = 2k + 1, donc n² = 4k² + 4k + 1 = 2(2k² + 2k) + 1 : c’est un impair.'],
+        ['La somme de deux nombres impairs est toujours :', ['paire', 'impaire', 'ça dépend'], 0, '(2k + 1) + (2p + 1) = 2k + 2p + 2 = 2(k + p + 1) : c’est un pair.'],
+        ['Le produit de deux entiers consécutifs n(n + 1) est toujours :', ['pair', 'impair', 'ça dépend de n'], 0, 'Parmi n et n + 1, l’un des deux est pair, donc le produit est pair.'],
+        ['Si a et b sont des multiples de 7, alors a + b est :', ['toujours un multiple de 7', 'jamais un multiple de 7', 'pas forcément un multiple de 7'], 0, 'a = 7k et b = 7p, donc a + b = 7k + 7p = 7(k + p) : multiple de 7.'],
+        ['Pour tout entier n, le nombre 2n + 1 est :', ['pair', 'impair', 'ça dépend de n'], 1, '2n est pair, et pair + 1 donne un impair.'],
+        ['Pour tout entier n, n² + n est :', ['pair', 'impair', 'ça dépend de n'], 0, 'n² + n = n(n + 1) : produit de deux entiers consécutifs, donc pair.'],
+        ['La somme de trois entiers consécutifs n + (n + 1) + (n + 2) est toujours un multiple de :', ['2', '3', '5'], 1, 'n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1) : multiple de 3.'],
+        ['Le carré d’un nombre pair est :', ['pair', 'impair', 'ça dépend'], 0, 'n = 2k, donc n² = 4k² = 2(2k²) : pair.'],
+        ['La somme d’un nombre pair et d’un nombre impair est :', ['paire', 'impaire', 'ça dépend'], 1, '2k + (2p + 1) = 2(k + p) + 1 : impaire.'],
+        ['Si un nombre est multiple de 6, alors il est :', ['multiple de 2 et de 3', 'multiple de 12', 'premier'], 0, '6 = 2 × 3 : un multiple de 6 s’écrit 6k = 2 × 3k = 3 × 2k.']
+      ];
+      const [q, options, ans, why] = pick(bank);
+      return { kind: 'qcm', q, options, ans, hint: 'Écris un pair sous la forme 2k et un impair sous la forme 2k + 1 (k entier), puis calcule. Tu peux aussi tester avec 2 ou 3 exemples.', steps: [why] };
+    } }
+  ];
+
+  const CHAPTERS = [
+    { id: 'intervalles', name: 'Intervalles et valeur absolue', short: 'Intervalles', types: chapIntervalles },
+    { id: 'fonctions', name: 'Fonctions (partie 1)', short: 'Fonctions', types: chapFonctions },
+    { id: 'arith', name: 'Arithmétique', short: 'Arithmétique', types: chapArith }
+  ];
+
+  function make(chapId, typeId, lv) {
+    const ch = CHAPTERS.find(c => c.id === chapId), t = ch.types.find(x => x.id === typeId);
+    if (!t.lv.includes(lv)) lv = t.lv.reduce((b, x) => Math.abs(x - lv) < Math.abs(b - lv) ? x : b, t.lv[0]);
+    const ex = t.gen.call(t, lv);
+    return Object.assign(ex, { chap: chapId, type: typeId, typeName: t.name, lv, chapName: ch.name });
+  }
+
+  G.Core = { CHAPTERS, make, check, fmt, fmtI, fmtQ, normI, fAt, parseIntervals, parseNum, parseSet, parseFactors, FORMATS, ri, pick, shuffle };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Interface du quiz : niveaux adaptatifs, corrections, révisions, mini-contrôles, bilan. */
+{
+  const C = window.Core;
+  const $ = id => document.getElementById(id);
+  const app = $('app');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'mathsSeconde.v1';
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const frDate = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+
+  /* ---------------- état ---------------- */
+  function fresh() {
+    const chaps = {};
+    for (const ch of C.CHAPTERS) chaps[ch.id] = { lv: 1, streak: 0, wrongRow: 0, done: 0, ok: 0, types: {} };
+    return { v: 1, name: '', chaps, review: [], errors: [], tests: [], days: {}, updated: 0 };
+  }
+  let S = fresh();
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { }
+  for (const ch of C.CHAPTERS) if (!S.chaps[ch.id]) S.chaps[ch.id] = fresh().chaps[ch.id];
+
+  let db = null, uid = null, saveTimer = null;
+  function save() {
+    S.updated = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(pushDb, 1500);
+  }
+  async function pushDb() {
+    if (!db || !uid) return;
+    try { await db.doc('suivi/' + uid).set({ state: JSON.stringify(S), updated: S.updated, resume: bilanText() }); } catch (e) { }
+  }
+  (async () => {
+    try {
+      if (!self.claude?.use) return;
+      const u = await self.claude.use('user'); db = await self.claude.use('db');
+      if (!u || !db) { db = null; return; }
+      uid = await u.id();
+      const snap = await db.doc('suivi/' + uid).get();
+      if (snap.exists) {
+        const d = snap.data();
+        if ((d.updated || 0) > (S.updated || 0) && d.state) { S = Object.assign(fresh(), JSON.parse(d.state)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } render(); }
+      } else if (S.updated) pushDb();
+    } catch (e) { db = null; }
+  })();
+  let sample = null;
+  (async () => { try { if (self.claude?.use) sample = await self.claude.use('sample'); } catch (e) { sample = null; } })();
+
+  /* ---------------- moteur adaptatif ---------------- */
+  const chapOf = id => C.CHAPTERS.find(c => c.id === id);
+  function pickExercise(chapId) {
+    const cs = S.chaps[chapId];
+    const due = S.review.filter(r => r.chap === chapId);
+    due.forEach(r => r.wait--);
+    const item = due.filter(r => r.wait <= 0).sort((a, b) => a.wait - b.wait)[0];
+    if (item) { item.wait = 3; const ex = C.make(chapId, item.type, item.lv); ex.isReview = true; return ex; }
+    const ch = chapOf(chapId);
+    let pool = ch.types.filter(t => t.lv.includes(cs.lv));
+    if (cs.lv > 1 && Math.random() < .2) pool = ch.types.filter(t => t.lv.includes(cs.lv - 1)); // un peu d'entretien
+    const w = pool.map(t => 1 / (1 + ((cs.types[t.id] || {}).done || 0)));
+    let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
+    while (k < pool.length - 1 && (r -= w[k]) > 0) k++;
+    const t = pool[k];
+    return C.make(chapId, t.id, t.lv.includes(cs.lv) ? cs.lv : cs.lv - 1);
+  }
+  function record(ex, ok, hinted, raw, msg) {
+    const cs = S.chaps[ex.chap], ts = cs.types[ex.type] || (cs.types[ex.type] = { done: 0, ok: 0 });
+    cs.done++; ts.done++;
+    S.days[today()] = (S.days[today()] || 0) + 1;
+    let event = null;
+    if (ok) {
+      cs.ok++; ts.ok++; cs.wrongRow = 0;
+      if (!hinted) cs.streak++;
+      if (cs.streak >= 3 && cs.lv < 3) { cs.lv++; cs.streak = 0; event = 'up'; }
+      else if (cs.streak >= 3 && cs.lv === 3) { cs.streak = 0; event = 'top'; }
+      const it = S.review.find(r => r.chap === ex.chap && r.type === ex.type);
+      if (it && --it.need <= 0) S.review = S.review.filter(r => r !== it);
+    } else {
+      cs.streak = 0; cs.wrongRow++;
+      if (cs.wrongRow >= 2 && cs.lv > 1) { cs.lv--; cs.wrongRow = 0; event = 'down'; }
+      const it = S.review.find(r => r.chap === ex.chap && r.type === ex.type);
+      if (it) { it.need = 2; it.wait = 3; it.lv = ex.lv; } else S.review.push({ chap: ex.chap, type: ex.type, lv: ex.lv, wait: 3, need: 2 });
+      S.errors.unshift({ d: today(), chap: ex.chap, type: ex.type, name: ex.typeName, q: (ex.q + ' ' + (ex.math || '')).trim(), rep: raw, why: msg || '' });
+      S.errors = S.errors.slice(0, 40);
+    }
+    save();
+    return event;
+  }
+
+  /* ---------------- dessins ---------------- */
+  function graphSVG(ex, showHelp) {
+    const u = 26, W = 11 * u, H = 12 * u, X = x => (x + 5.5) * u, Y = y => (6 - y) * u;
+    let s = '';
+    for (let x = -5; x <= 5; x++) s += `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="var(--line)" stroke-width="1"/>`;
+    for (let y = -6; y <= 6; y++) s += `<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="currentColor" stroke-width="1.6"/><line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="currentColor" stroke-width="1.6"/>`;
+    for (let x = -5; x <= 5; x++) if (x) s += `<text x="${X(x)}" y="${Y(0) + 17}" font-size="13" text-anchor="middle" fill="currentColor">${C.fmt(x)}</text>`;
+    for (let y = -5; y <= 5; y++) if (y) s += `<text x="${X(0) - 5}" y="${Y(y) + 4}" font-size="13" text-anchor="end" fill="currentColor">${C.fmt(y)}</text>`;
+    s += `<text x="${X(0) - 5}" y="${Y(0) + 17}" font-size="13" text-anchor="end" fill="currentColor">0</text>`;
+    if (showHelp && ex.hline !== undefined) s += `<line x1="0" y1="${Y(ex.hline)}" x2="${W}" y2="${Y(ex.hline)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W - 4}" y="${Y(ex.hline) - 6}" font-size="13" text-anchor="end" fill="var(--red)">y = ${C.fmt(ex.hline)}</text>`;
+    s += `<polyline points="${ex.graph.map(([x, y]) => X(x) + ',' + Y(y)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/>`;
+    s += ex.graph.filter((p, k) => k === 0 || k === ex.graph.length - 1).map(([x, y]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="var(--blue)"/>`).join('');
+    s += `<text x="${X(ex.graph[1][0]) + 6}" y="${Y(ex.graph[1][1]) + (ex.graph[1][1] > ex.graph[0][1] ? -8 : 18)}" font-size="15" font-weight="700" fill="var(--blue)">C<tspan font-size="11" dy="3">f</tspan></text>`;
+    if (showHelp && ex.mark) { const { x, y } = ex.mark; s += `<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(y)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><line x1="${X(0)}" y1="${Y(y)}" x2="${X(x)}" y2="${Y(y)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="var(--red)"/>`; }
+    return `<div class="fig"><svg viewBox="-4 -4 ${W + 8} ${H + 8}" width="${W + 8}" role="img" aria-label="${esc(ex.gtitle || 'Courbe')}" style="color:var(--ink)">${s}</svg></div>`;
+  }
+  function lineSVG(rows) {
+    const fin = rows.flatMap(r => [...r.I.flatMap(I => [I.a, I.b]), ...(r.pts || []), ...(r.center !== undefined ? [r.center] : [])]).filter(isFinite);
+    let lo = Math.floor(Math.min(...fin, 0)) - 2, hi = Math.ceil(Math.max(...fin, 0)) + 2;
+    if (hi - lo < 8) { lo -= 2; hi += 2; }
+    const W = 340, pad = 16, X = x => pad + (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * (W - 2 * pad), rowH = 44;
+    let s = '';
+    rows.forEach((r, k) => {
+      const y = 24 + k * rowH;
+      s += `<line x1="${pad}" y1="${y}" x2="${W - pad}" y2="${y}" stroke="currentColor" stroke-width="1.3"/>`;
+      const step = hi - lo > 16 ? 2 : 1;
+      for (let x = Math.ceil(lo / step) * step; x <= hi; x += step) s += `<line x1="${X(x)}" y1="${y - 4}" x2="${X(x)}" y2="${y + 4}" stroke="currentColor"/>${k === rows.length - 1 ? `<text x="${X(x)}" y="${y + 20}" font-size="13" text-anchor="middle" fill="currentColor">${C.fmt(x)}</text>` : ''}`;
+      const col = r.res ? 'var(--red)' : 'var(--blue)';
+      for (const I of r.I) {
+        s += `<line x1="${X(I.a)}" y1="${y}" x2="${X(I.b)}" y2="${y}" stroke="${col}" stroke-width="6" stroke-opacity=".75"/>`;
+        if (isFinite(I.a)) s += `<text x="${X(I.a)}" y="${y + 7}" font-size="22" font-weight="700" text-anchor="middle" fill="${col}">${I.ai ? '[' : ']'}</text>`;
+        if (isFinite(I.b)) s += `<text x="${X(I.b)}" y="${y + 7}" font-size="22" font-weight="700" text-anchor="middle" fill="${col}">${I.bi ? ']' : '['}</text>`;
+      }
+      (r.pts || []).forEach(p => { s += `<circle cx="${X(p)}" cy="${y}" r="4" fill="var(--red)"/>`; });
+      if (r.center !== undefined) s += `<circle cx="${X(r.center)}" cy="${y}" r="4" fill="var(--red)"/><text x="${X(r.center)}" y="${y - 10}" font-size="13" text-anchor="middle" fill="var(--red)">centre</text>`;
+      if (r.label) s += `<text x="${pad}" y="${y - 9}" font-size="13" fill="${col}">${esc(r.label)}</text>`;
+    });
+    const H = 24 + (rows.length - 1) * rowH + 30;
+    return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Droite graduée" style="color:var(--ink)">${s}</svg></div>`;
+  }
+  function tableHTML(t) {
+    const [a, b, c] = t.xs, [fa, fb, fc] = t.ys, up = t.up;
+    return `<div class="fig"><table class="tv"><tr><td class="h">x</td><td>${C.fmt(a)}</td><td></td><td>${C.fmt(b)}</td><td></td><td>${C.fmt(c)}</td></tr>
+      <tr style="height:70px"><td class="h">f(x)</td><td class="${up ? 'dn' : 'up'}">${C.fmt(fa)}</td><td style="font-size:24px">${up ? '↗' : '↘'}</td><td class="${up ? 'up' : 'dn'}">${C.fmt(fb)}</td><td style="font-size:24px">${up ? '↘' : '↗'}</td><td class="${up ? 'dn' : 'up'}">${C.fmt(fc)}</td></tr></table></div>`;
+  }
+  const KEYS = {
+    num: ['−', ',', '/'], interval: ['[', ']', ';', '−', '−∞', '+∞', '∪', '∅', 'R\\{', '}'], set: [';', '−', ',', '∅'], pair: [';', '−', ','], factors: ['×', '^', '²', '³'], frac: ['/', '−']
+  };
+  const FMT_EX = { num: 'ex. −2,5 ou 7/3', interval: 'ex. [−2 ; 5[', set: 'ex. −3 ; 3', pair: 'ex. 4 ; 1,5', factors: 'ex. 2^3 × 3 × 5', frac: 'ex. 3/4' };
+
+  /* ---------------- vues ---------------- */
+  let view = 'train', cur = null, curChap = null, answered = false, hinted = false, qcmSel = null, forceTwin = null;
+
+  function nav(v) { view = v; document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.v === v))); render(); window.scrollTo(0, 0); }
+  $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { if (test && test.running && b.dataset.v !== 'test') { stopTimer(); } cur = null; nav(b.dataset.v); } });
+
+  function render() {
+    $('hello').textContent = S.name ? 'Salut ' + S.name + ' ! Un exercice à la fois, à ton niveau.' : 'Intervalles, fonctions, arithmétique : un exercice à la fois, à ton niveau.';
+    if (view === 'train') cur ? renderEx() : renderHome();
+    else if (view === 'test') renderTest();
+    else if (view === 'fiches') renderFiches();
+    else renderBilan();
+  }
+
+  function dots(lv) { return `<span class="dots">${[1, 2, 3].map(k => `<i class="${k <= lv ? 'on' : ''}"></i>`).join('')} niveau ${lv}/3</span>`; }
+
+  function renderHome() {
+    const rv = S.review.length;
+    app.innerHTML = `
+      ${S.name ? '' : `<div class="card"><label for="nm"><b>Comment tu t’appelles ?</b></label><div class="row"><input type="text" id="nm" autocomplete="given-name" placeholder="Ton prénom" style="flex:1"><button id="nmok">OK</button></div></div>`}
+      <h2>Choisis un chapitre</h2>
+      <div class="chaps">${C.CHAPTERS.map(ch => {
+        const cs = S.chaps[ch.id], n = S.review.filter(r => r.chap === ch.id).length;
+        return `<button class="chap" data-c="${ch.id}"><b>${esc(ch.name)}</b>${dots(cs.lv)}<small>${cs.done ? cs.done + ' exercices faits, ' + Math.round(100 * cs.ok / cs.done) + ' % réussis' : 'Pas encore commencé'}${n ? ' · ' + n + ' à revoir' : ''}</small></button>`;
+      }).join('')}</div>
+      <div class="card"><b>Comment ça marche</b><ul class="muted" style="font-size:15px;margin:6px 0 0;padding-left:20px">
+        <li>3 bonnes réponses d’affilée sans indice : tu montes d’un niveau.</li>
+        <li>Une erreur : je t’explique ce qui ne va pas, puis tu refais un exercice du même type. Il reviendra plus tard jusqu’à ce que tu le réussisses 2 fois.</li>
+        <li>2 erreurs d’affilée : on redescend d’un niveau pour consolider.</li></ul>
+        ${rv ? `<p style="margin:10px 0 0"><b>${rv}</b> type${rv > 1 ? 's' : ''} d’exercice à revoir.</p>` : ''}</div>`;
+    app.querySelectorAll('.chap').forEach(b => b.onclick = () => { curChap = b.dataset.c; next(); });
+    const nm = $('nm'); if (nm) { const go = () => { if (nm.value.trim()) { S.name = nm.value.trim().slice(0, 30); save(); render(); } }; $('nmok').onclick = go; nm.onkeydown = e => { if (e.key === 'Enter') go(); }; }
+  }
+
+  function next() {
+    if (forceTwin) { cur = C.make(forceTwin.chap, forceTwin.type, forceTwin.lv); cur.isTwin = true; forceTwin = null; }
+    else cur = pickExercise(curChap);
+    answered = false; hinted = false; qcmSel = null;
+    render(); window.scrollTo(0, 0);
+    const inp = $('ans'); if (inp && matchMedia('(pointer:fine)').matches) inp.focus();
+  }
+
+  function questionHTML(ex) {
+    let h = `<p class="q">${esc(ex.q)}</p>`;
+    if (ex.math) h += `<div class="math">${esc(ex.math)}</div>`;
+    if (ex.graph) h += graphSVG(ex, false);
+    if (ex.table) h += tableHTML(ex.table);
+    return h;
+  }
+  function inputHTML(ex, id, dis) {
+    if (ex.kind === 'qcm') return `<div class="opts" id="${id}">${ex.options.map((o, k) => `<button class="${qcmSel === k ? 'sel' : ''}" data-k="${k}" ${dis ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+    return `<input type="text" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${FMT_EX[ex.kind]}" ${dis ? 'disabled' : ''}>
+      <div class="keys" data-for="${id}">${KEYS[ex.kind].map(k => `<button type="button" data-ins="${esc(k)}" ${dis ? 'disabled' : ''}>${esc(k === 'R\\{' ? 'ℝ \\ {' : k)}</button>`).join('')}</div>`;
+  }
+  function bindKeys(root) {
+    root.querySelectorAll('.keys').forEach(kb => kb.addEventListener('click', e => {
+      const b = e.target.closest('button[data-ins]'); if (!b) return;
+      const inp = $(kb.dataset.for), t = b.dataset.ins, ins = t === ';' ? ' ; ' : t === '∪' ? ' ∪ ' : t === '×' ? ' × ' : t;
+      const p = inp.selectionStart ?? inp.value.length, q = inp.selectionEnd ?? p;
+      inp.value = inp.value.slice(0, p) + ins + inp.value.slice(q);
+      inp.focus(); inp.setSelectionRange(p + ins.length, p + ins.length);
+    }));
+  }
+
+  function renderEx() {
+    const ex = cur, cs = S.chaps[ex.chap];
+    app.innerHTML = `
+      <div class="top"><button class="ghost" id="back">← Chapitres</button><span>${esc(chapOf(ex.chap).short)} · ${dots(cs.lv)}</span></div>
+      <div class="card" id="exc">
+        <div class="muted">${esc(ex.typeName)}${ex.isReview ? ' · à revoir' : ''}${ex.isTwin ? ' · même type, pour vérifier' : ''}</div>
+        ${questionHTML(ex)}
+        ${inputHTML(ex, 'ans', answered)}
+        <div class="row" id="acts">${answered ? '' : `<button id="ok">Valider</button><button class="ghost" id="hint">Indice</button>`}</div>
+        <div id="msg"></div>
+        <div id="fb"></div>
+      </div>`;
+    $('back').onclick = () => { cur = null; render(); };
+    if (answered) return;
+    bindKeys(app);
+    if (ex.kind === 'qcm') $('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qcmSel = Number(b.dataset.k); $('ans').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+    else $('ans').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    $('ok').onclick = submit;
+    $('hint').onclick = () => { hinted = true; $('hint').disabled = true; const d = document.createElement('div'); d.className = 'hint'; d.textContent = 'Indice : ' + ex.hint; $('msg').before(d); };
+  }
+
+  function submit() {
+    const ex = cur;
+    const raw = ex.kind === 'qcm' ? (qcmSel === null ? '' : String(qcmSel)) : $('ans').value;
+    if (ex.kind === 'qcm' && qcmSel === null) { $('msg').innerHTML = `<p class="why">Choisis une réponse.</p>`; return; }
+    if (!raw.trim()) { $('msg').innerHTML = `<p class="why">Écris ta réponse dans la case (${esc(FMT_EX[ex.kind])}).</p>`; return; }
+    const r = C.check(ex, raw);
+    if (r.status === 'invalid') { $('msg').innerHTML = `<p class="why">${esc(r.msg)}</p>`; return; }
+    answered = true;
+    const ok = r.status === 'ok';
+    const shown = ex.kind === 'qcm' ? ex.options[qcmSel] : raw;
+    const ev = record(ex, ok, hinted, shown, r.msg);
+    $('acts').remove(); $('msg').innerHTML = '';
+    app.querySelectorAll('#ans, #ans button, .keys button').forEach(x => x.disabled = true);
+    if (ex.kind === 'qcm') app.querySelectorAll('#ans button').forEach((b, k) => { if (k === ex.ans) b.style.borderColor = 'var(--ok)'; if (k === qcmSel && !ok) b.style.borderColor = 'var(--red)'; });
+    const good = answerText(ex);
+    const fig = (ex.line ? lineSVG(ex.line) : '') + (ex.graph && (ex.hline !== undefined || ex.mark) ? graphSVG(ex, true) : '');
+    let h = ok
+      ? `<div class="fb ok"><h3>Bravo, c’est juste !${hinted ? ' (avec indice)' : ''}</h3>${ex.isReview || ex.isTwin ? '<p>Tu as corrigé cette erreur.</p>' : ''}<details><summary>Voir la méthode</summary><ol class="steps">${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${fig}</details></div>`
+      : `<div class="fb ko"><h3>Pas tout à fait.</h3><p>Ta réponse : <b>${esc(shown)}</b> · Bonne réponse : <b>${esc(good)}</b></p>
+          ${r.msg ? `<div class="why"><b>Ce qui ne va pas :</b> ${esc(r.msg)}</div>` : ''}
+          <b>Correction pas à pas</b><ol class="steps">${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${fig}
+          <div id="ai"></div></div>`;
+    if (ev === 'up') h += `<div class="lvlup">Niveau ${S.chaps[ex.chap].lv} débloqué ! Les exercices vont devenir un peu plus difficiles.</div>`;
+    if (ev === 'top') h += `<div class="lvlup">Encore 3 réussites au niveau 3 : ce chapitre est maîtrisé. Tu peux passer au mini-contrôle !</div>`;
+    if (ev === 'down') h += `<div class="why">On redescend au niveau ${S.chaps[ex.chap].lv} pour consolider. Ce n’est pas grave, c’est comme ça qu’on progresse.</div>`;
+    h += `<div class="row">${ok ? `<button id="nx">Exercice suivant →</button>` : `<button id="nx">Un exercice du même type →</button>`}${!ok && sample ? `<button class="ghost" id="ask">Explique-moi autrement</button>` : ''}</div>`;
+    $('fb').innerHTML = h;
+    if (!ok) forceTwin = { chap: ex.chap, type: ex.type, lv: ex.lv };
+    $('nx').onclick = next;
+    const ask = $('ask'); if (ask) ask.onclick = () => explain(ex, shown, good, r.msg, ask);
+    $('fb').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  function answerText(ex) {
+    switch (ex.kind) {
+      case 'qcm': return ex.options[ex.ans];
+      case 'num': return C.fmtQ(ex.ans);
+      case 'interval': return C.fmtI(ex.ans);
+      case 'set': return ex.ans.length ? ex.ans.map(C.fmtQ).join(' ; ') : '∅ (aucune solution)';
+      case 'pair': return ex.ans.map(C.fmtQ).join(' ; ');
+      case 'factors': return ex.ans.map(([p, e]) => e === 1 ? '' + p : p + '^' + e).join(' × ');
+      case 'frac': return ex.ans[0] + '/' + ex.ans[1];
+    }
+  }
+  async function explain(ex, rep, good, msg, btn) {
+    btn.disabled = true;
+    const box = $('ai'); box.className = 'why'; box.textContent = 'Je réfléchis…';
+    const prompt = `Tu es un professeur de mathématiques bienveillant qui aide une élève de seconde (lycée en France). Elle s'est trompée à cet exercice.
+Exercice : ${ex.q} ${ex.math || ''}
+Sa réponse : ${rep}
+Bonne réponse : ${good}
+${msg ? 'Diagnostic automatique : ' + msg : ''}
+Correction : ${ex.steps.join(' | ')}
+Explique-lui autrement, en tutoyant, en 6 phrases courtes maximum : d'où vient probablement son erreur, l'idée clé à retenir, et une astuce pour ne plus se tromper. Français simple, sans LaTeX, sans Markdown, avec des symboles lisibles sur téléphone (², √, ≤, ∞). Encourageante, sans juger.`;
+    try {
+      const r = await sample(prompt, { onText: ({ text }) => { box.textContent = text; } });
+      box.textContent = r.text;
+    } catch (e) { box.textContent = e && e.code === 'rate_limited' ? 'Trop de demandes pour le moment, réessaie dans quelques minutes.' : 'L’explication n’est pas disponible ici. Relis la correction pas à pas, ou demande-moi dans la discussion.'; }
+  }
+
+  /* ---------------- mini-contrôle ---------------- */
+  let test = null, timerId = null;
+  function stopTimer() { clearInterval(timerId); timerId = null; if (test) test.running = false; }
+  function renderTest() {
+    if (test && test.running) return renderTestRun();
+    if (test && test.done) return renderTestResult();
+    app.innerHTML = `<h2>Mini-contrôle</h2>
+      <div class="card"><p>8 questions, 20 minutes, noté sur 20 (2,5 points par question). Pas de correction pendant le contrôle : tout est corrigé à la fin, et tes erreurs reviendront dans l’entraînement.</p>
+      <label for="tc"><b>Chapitre</b></label>
+      <div class="opts" id="tc">${C.CHAPTERS.map(c => `<button data-c="${c.id}">${esc(c.name)}</button>`).join('')}<button data-c="mix">Les trois chapitres mélangés</button></div></div>
+      ${S.tests.length ? `<h3>Tes notes</h3>${S.tests.slice(-8).reverse().map(t => `<div class="tline"><span>${frDate(t.d)} · ${esc(t.name)}</span><div class="bar"><span style="width:${t.score * 5}%"></span></div><b>${C.fmt(t.score)}</b></div>`).join('')}` : ''}`;
+    $('tc').onclick = e => { const b = e.target.closest('button'); if (b) startTest(b.dataset.c); };
+  }
+  function startTest(c) {
+    const lvls = [1, 1, 1, 2, 2, 2, 3, 3], qs = [];
+    const chs = c === 'mix' ? C.CHAPTERS.map(x => x.id) : [c];
+    lvls.forEach((lv, k) => {
+      const ch = chapOf(chs[k % chs.length]);
+      const used = qs.filter(q => q.chap === ch.id).map(q => q.type);
+      let pool = ch.types.filter(t => t.lv.includes(lv) && !used.includes(t.id));
+      if (!pool.length) pool = ch.types.filter(t => t.lv.includes(lv));
+      if (!pool.length) pool = ch.types;
+      const t = C.pick(pool); qs.push(C.make(ch.id, t.id, lv));
+    });
+    test = { chap: c, name: c === 'mix' ? 'Mélange' : chapOf(c).short, qs, answers: qs.map(() => null), k: 0, end: Date.now() + 20 * 60000, running: true };
+    clearInterval(timerId); timerId = setInterval(tick, 1000);
+    renderTestRun();
+  }
+  function tick() {
+    if (!test || !test.running) return;
+    const left = Math.max(0, test.end - Date.now()), el = $('tm');
+    if (el) { el.textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0'); el.classList.toggle('low', left < 120000); }
+    if (!left) finishTest();
+  }
+  function renderTestRun() {
+    const ex = test.qs[test.k], a = test.answers[test.k];
+    qcmSel = ex.kind === 'qcm' && a !== null ? Number(a) : null;
+    app.innerHTML = `<div class="top"><span>Question ${test.k + 1} / 8 · ${esc(test.name)}</span><span class="timer" id="tm"></span></div>
+      <div class="card">${questionHTML(ex)}${inputHTML(ex, 'ans', false)}</div>
+      <div class="row"><button class="ghost" id="prev" ${test.k ? '' : 'disabled'}>← Précédente</button>${test.k < 7 ? `<button id="nxt">Suivante →</button>` : ''}<button class="ghost" id="fin">Terminer et corriger</button></div>
+      <p class="muted">${test.answers.filter(x => x !== null && x !== '').length} / 8 réponses données. Tu peux revenir sur une question.</p>`;
+    tick(); bindKeys(app);
+    const inp = $('ans');
+    if (ex.kind === 'qcm') inp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qcmSel = Number(b.dataset.k); test.answers[test.k] = String(qcmSel); inp.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+    else { inp.value = a || ''; inp.addEventListener('input', () => test.answers[test.k] = inp.value); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && test.k < 7) { test.k++; renderTestRun(); } }); }
+    $('prev').onclick = () => { test.k--; renderTestRun(); };
+    const n = $('nxt'); if (n) n.onclick = () => { test.k++; renderTestRun(); };
+    $('fin').onclick = () => {
+      const missing = test.answers.filter(x => x === null || x === '').length;
+      if (missing && !$('sure')) { const p = document.createElement('p'); p.id = 'sure'; p.className = 'why'; p.innerHTML = `Il te reste ${missing} question${missing > 1 ? 's' : ''} sans réponse. <button id="sure2">Corriger quand même</button>`; app.append(p); $('sure2').onclick = finishTest; return; }
+      finishTest();
+    };
+  }
+  function finishTest() {
+    stopTimer();
+    test.res = test.qs.map((ex, k) => {
+      const raw = test.answers[k];
+      if (raw === null || raw === '') return { status: 'empty' };
+      const r = C.check(ex, raw);
+      return r.status === 'invalid' ? { status: 'wrong', msg: 'Réponse illisible. ' + r.msg } : r;
+    });
+    test.res.forEach((r, k) => {
+      if (r.status === 'empty') return; // une question non traitée ne compte pas dans les statistiques
+      const ex = test.qs[k], shown = ex.kind === 'qcm' && test.answers[k] !== null ? ex.options[Number(test.answers[k])] : (test.answers[k] || '(vide)');
+      record(ex, r.status === 'ok', false, shown, r.msg);
+    });
+    test.score = test.res.filter(r => r.status === 'ok').length * 2.5;
+    test.done = true;
+    S.tests.push({ d: today(), name: test.name, score: test.score });
+    save();
+    renderTestResult();
+  }
+  function renderTestResult() {
+    const t = test;
+    app.innerHTML = `<h2>Résultat du mini-contrôle</h2>
+      <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span class="big">${C.fmt(t.score)}<span style="font-size:24px"> / 20</span></span>
+      <span>${t.score >= 16 ? 'Excellent travail !' : t.score >= 12 ? 'C’est bien, encore quelques points à consolider.' : t.score >= 8 ? 'Des bases, mais il faut retravailler. Les erreurs sont dans « À revoir ».' : 'Pas de panique : reprends l’entraînement de ce chapitre, niveau par niveau.'}</span></div>
+      ${t.qs.map((ex, k) => {
+        const r = t.res[k], ok = r.status === 'ok', shown = ex.kind === 'qcm' && t.answers[k] !== null ? ex.options[Number(t.answers[k])] : (t.answers[k] || '(pas de réponse)');
+        return `<div class="card"><div class="top"><b>Question ${k + 1}</b><b style="color:${ok ? 'var(--ok)' : 'var(--red)'}">${ok ? '2,5 / 2,5' : '0 / 2,5'}</b></div>${questionHTML(ex)}
+          <p>Ta réponse : <b>${esc(shown)}</b>${ok ? ' ✓' : ` · Bonne réponse : <b>${esc(answerText(ex))}</b>`}</p>
+          ${!ok && r.msg ? `<div class="why"><b>Ce qui ne va pas :</b> ${esc(r.msg)}</div>` : ''}
+          ${ok ? '' : `<details open><summary>Correction</summary><ol class="steps">${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${ex.line ? lineSVG(ex.line) : ''}</details>`}</div>`;
+      }).join('')}
+      <div class="row"><button id="again">Nouveau mini-contrôle</button><button class="ghost" id="totrain">Retravailler mes erreurs</button></div>`;
+    $('again').onclick = () => { test = null; renderTest(); };
+    $('totrain').onclick = () => { const c = t.chap === 'mix' ? (S.review[0] || {}).chap || 'intervalles' : t.chap; test = null; curChap = c; nav('train'); next(); };
+  }
+
+  /* ---------------- fiches ---------------- */
+  const FICHES = {
+    intervalles: `<h3>Les intervalles</h3><ul>
+      <li>[a ; b] : a ≤ x ≤ b (bornes comprises). ]a ; b[ : a &lt; x &lt; b (bornes exclues).</li>
+      <li>Crochet tourné vers le nombre = compris (≤, ≥). Tourné vers l’extérieur = exclu (&lt;, &gt;).</li>
+      <li>x ≥ a ⇔ x ∈ [a ; +∞[. x &lt; b ⇔ x ∈ ]−∞ ; b[.</li>
+      <li>Du côté de −∞ ou +∞, le crochet est <b>toujours ouvert</b>.</li>
+      <li>I ∩ J (« et ») : la partie commune. I ∪ J (« ou ») : tout ce qui est dans l’un ou l’autre. Rien en commun : ∅.</li></ul>
+      <h3>La valeur absolue</h3><ul>
+      <li>|a| = distance entre a et 0 : |−5| = 5, |5| = 5. Toujours ≥ 0.</li>
+      <li>|a − b| = distance entre a et b sur la droite graduée.</li>
+      <li>|x − a| ≤ r ⇔ x ∈ [a − r ; a + r] (x est proche de a).</li>
+      <li>|x − a| ≥ r ⇔ x ∈ ]−∞ ; a − r] ∪ [a + r ; +∞[ (x est loin de a).</li>
+      <li>|x + 3| = |x − (−3)| : le centre est −3.</li>
+      <li>[p ; q] ⇔ |x − c| ≤ r avec c = (p + q) ÷ 2 (centre) et r = (q − p) ÷ 2 (rayon).</li></ul>
+      <h3>Inéquations</h3><ul><li>On isole x comme dans une équation.</li><li class="piege"><b>Piège :</b> multiplier ou diviser par un nombre <b>négatif</b> change le sens de l’inégalité. −2x &gt; 6 ⇔ x &lt; −3.</li></ul>`,
+    fonctions: `<h3>Vocabulaire</h3><ul>
+      <li>f(x) est l’<b>image</b> de x. Si f(x) = y, x est <b>un antécédent</b> de y.</li>
+      <li>Un nombre a une seule image, mais peut avoir 0, 1 ou plusieurs antécédents.</li>
+      <li>Image de 3 : on calcule f(3). Antécédents de 3 : on résout f(x) = 3.</li></ul>
+      <h3>Calculer une image</h3><ul><li>Remplace x par le nombre <b>entre parenthèses</b>.</li><li class="piege"><b>Piège :</b> (−3)² = 9 mais −3² = −9. Avec f(x) = −x², f(−3) = −(−3)² = −9.</li></ul>
+      <h3>Lecture graphique</h3><ul>
+      <li>Image de a : on part de a sur l’axe horizontal, on va à la courbe, on lit sur l’axe vertical.</li>
+      <li>Antécédents de b : on trace y = b, on lit les abscisses des points d’intersection.</li>
+      <li>f(x) ≥ k : les x où la courbe est au-dessus de la droite y = k (ou dessus).</li></ul>
+      <h3>Variations</h3><ul>
+      <li>Croissante : la courbe monte (de gauche à droite), l’ordre est conservé : a &lt; b ⇒ f(a) ≤ f(b).</li>
+      <li>Décroissante : la courbe descend, l’ordre est inversé : a &lt; b ⇒ f(a) ≥ f(b).</li>
+      <li>Les intervalles de variation s’écrivent avec des valeurs de <b>x</b>.</li>
+      <li>Maximum : la plus grande valeur de f(x) (un y), atteinte en un x.</li></ul>
+      <h3>Ensemble de définition</h3><ul><li>Pas de division par 0 : 1/(x − 2) est définie sur ℝ \\ {2}.</li><li>Sous une racine : positif ou nul. √(x − 2) est définie sur [2 ; +∞[.</li></ul>`,
+    arith: `<h3>Multiples et diviseurs</h3><ul>
+      <li>a est un multiple de b (b divise a) s’il existe un entier k tel que a = k × b.</li>
+      <li>Pour trouver tous les diviseurs de n : on cherche les produits n = d × d’, en partant de 1.</li></ul>
+      <h3>Critères de divisibilité</h3><ul><li>Par 2 : dernier chiffre pair. Par 5 : finit par 0 ou 5. Par 10 : finit par 0.</li><li>Par 3 : la somme des chiffres est un multiple de 3. Par 9 : la somme est un multiple de 9.</li></ul>
+      <h3>Nombres premiers</h3><ul><li>Un nombre premier a exactement deux diviseurs : 1 et lui-même. 1 n’est pas premier.</li>
+      <li>Premiers à connaître : 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47.</li>
+      <li>Pour tester n : on essaie les premiers jusqu’à √n.</li>
+      <li class="piege"><b>Pièges :</b> 51 = 3 × 17, 57 = 3 × 19, 91 = 7 × 13, 119 = 7 × 17, 143 = 11 × 13.</li></ul>
+      <h3>Décomposition et fractions</h3><ul><li>On divise par 2 tant qu’on peut, puis 3, 5, 7… : 360 = 2³ × 3² × 5.</li>
+      <li>Fraction irréductible : on simplifie par les facteurs communs jusqu’à ce que le haut et le bas n’aient plus de diviseur commun.</li></ul>
+      <h3>Pair, impair</h3><ul><li>Pair : 2k. Impair : 2k + 1 (k entier).</li><li>Le carré d’un impair est impair : (2k + 1)² = 2(2k² + 2k) + 1.</li></ul>`
+  };
+  let ficheTab = 'intervalles';
+  function renderFiches() {
+    app.innerHTML = `<h2>Fiches de révision</h2><div class="row" id="ft">${C.CHAPTERS.map(c => `<button class="${c.id === ficheTab ? '' : 'ghost'}" data-c="${c.id}">${esc(c.short)}</button>`).join('')}</div>
+      <div class="card fiche">${FICHES[ficheTab]}</div>
+      <div class="row"><button id="fgo">M’entraîner sur ce chapitre →</button></div>`;
+    $('ft').onclick = e => { const b = e.target.closest('button'); if (b) { ficheTab = b.dataset.c; renderFiches(); } };
+    $('fgo').onclick = () => { curChap = ficheTab; nav('train'); next(); };
+  }
+
+  /* ---------------- bilan ---------------- */
+  function bilanText() {
+    const L = ['Bilan maths seconde' + (S.name ? ' de ' + S.name : '') + ' au ' + frDate(today())];
+    for (const ch of C.CHAPTERS) {
+      const cs = S.chaps[ch.id];
+      L.push('', ch.name + ' : niveau ' + cs.lv + '/3, ' + cs.done + ' exercices, ' + (cs.done ? Math.round(100 * cs.ok / cs.done) : 0) + ' % réussis');
+      for (const t of ch.types) { const ts = cs.types[t.id]; if (ts && ts.done) L.push('  - ' + t.name + ' : ' + ts.ok + '/' + ts.done); }
+    }
+    if (S.review.length) L.push('', 'À revoir : ' + S.review.map(r => chapOf(r.chap).types.find(t => t.id === r.type).name).join(', '));
+    if (S.tests.length) L.push('', 'Mini-contrôles : ' + S.tests.map(t => frDate(t.d) + ' ' + t.name + ' ' + C.fmt(t.score) + '/20').join(' ; '));
+    if (S.errors.length) { L.push('', 'Dernières erreurs :'); S.errors.slice(0, 10).forEach(e => L.push('  - ' + frDate(e.d) + ' ' + e.name + ' : « ' + e.q + ' » → réponse ' + e.rep + (e.why ? ' (' + e.why + ')' : ''))); }
+    return L.join('\n');
+  }
+  function renderBilan() {
+    const days = Object.keys(S.days).sort().slice(-14);
+    app.innerHTML = `<h2>Mon bilan</h2>
+      ${C.CHAPTERS.map(ch => {
+        const cs = S.chaps[ch.id];
+        return `<div class="card"><div class="top"><b style="font-size:18px;color:var(--ink)">${esc(ch.name)}</b>${dots(cs.lv)}</div>
+          <p class="muted">${cs.done} exercices · ${cs.done ? Math.round(100 * cs.ok / cs.done) : 0} % réussis</p>
+          ${ch.types.map(t => { const ts = cs.types[t.id] || { done: 0, ok: 0 }; const p = ts.done ? Math.round(100 * ts.ok / ts.done) : 0; const rv = S.review.some(r => r.chap === ch.id && r.type === t.id);
+            return `<div class="tline"><span>${esc(t.name)}${rv ? ' <b style="color:var(--red)">· à revoir</b>' : ''}</span><div class="bar"><span style="width:${p}%"></span></div><span class="muted">${ts.done ? ts.ok + '/' + ts.done : '—'}</span></div>`; }).join('')}</div>`;
+      }).join('')}
+      ${days.length ? `<h3>Exercices par jour</h3><div class="card">${days.map(d => `<div class="tline"><span>${frDate(d)}</span><div class="bar"><span style="width:${Math.min(100, S.days[d] * 4)}%"></span></div><b>${S.days[d]}</b></div>`).join('')}</div>` : ''}
+      ${S.errors.length ? `<h3>Dernières erreurs</h3><div class="card">${S.errors.slice(0, 8).map(e => `<p style="margin:6px 0"><b>${esc(e.name)}</b> · ${frDate(e.d)}<br><span class="muted">${esc(e.q)} → ta réponse : ${esc(e.rep)}</span>${e.why ? `<br><span style="font-size:15px">${esc(e.why)}</span>` : ''}</p>`).join('')}</div>` : ''}
+      <h3>Envoyer mon bilan</h3><div class="card"><p class="muted" style="margin-top:0">Copie ton bilan et colle-le dans la discussion avec ton prof de maths Claude : il reprendra là où tu en es.</p>
+        <div class="row"><button id="cp">Copier le bilan</button><button class="ghost" id="rz">Tout remettre à zéro</button></div><div id="cpo"></div></div>`;
+    $('cp').onclick = async () => {
+      const t = bilanText();
+      try { await navigator.clipboard.writeText(t); $('cpo').innerHTML = '<p class="why">Bilan copié. Colle-le dans la discussion.</p>'; }
+      catch (e) { $('cpo').innerHTML = '<p class="muted">Sélectionne le texte et copie-le :</p><textarea id="cpt" readonly></textarea>'; $('cpt').value = t; $('cpt').select(); }
+    };
+    $('rz').onclick = () => {
+      if ($('rz2')) return;
+      $('cpo').innerHTML = '<p class="why">Effacer tous tes résultats ? <button id="rz2">Oui, tout effacer</button></p>';
+      $('rz2').onclick = () => { const nm = S.name; S = fresh(); S.name = nm; save(); renderBilan(); };
+    };
+  }
+
+  window.addEventListener('claude:export', e => e.detail?.setRows?.('#app', C.CHAPTERS.map(ch => ({ Chapitre: ch.name, Niveau: S.chaps[ch.id].lv + '/3', Exercices: S.chaps[ch.id].done, Réussite: S.chaps[ch.id].done ? Math.round(100 * S.chaps[ch.id].ok / S.chaps[ch.id].done) + ' %' : '—' }))));
+  render();
+}
+
+</script>
+</body>
+</html>
