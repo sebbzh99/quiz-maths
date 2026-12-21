@@ -294,9 +294,11 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
     set: 'Écris les nombres séparés par « ; », par exemple −3 ; 3. S’il n’y en a aucun, écris ∅.',
     pair: 'Écris deux nombres séparés par « ; », par exemple 4 ; 1,5.',
     factors: 'Écris un produit, par exemple 2^3 × 3 × 5 (ou 2³×3×5).',
-    frac: 'Écris une fraction, par exemple 3/4.'
+    frac: 'Écris une fraction, par exemple 3/4.',
+    poly: 'Écris une expression avec x, par exemple 3x² − 5x + 2 ou (2x + 1)(x − 3). Pour le carré : touche ² (ou x^2).'
   };
   function check(ex, raw) {
+    if (ex.kind === 'poly') return checkPoly(ex, raw);
     if (ex.kind === 'qcm') {
       const k = Number(raw);
       return k === ex.ans ? { status: 'ok' } : { status: 'wrong', msg: ex.diag ? ex.diag(k) : null };
@@ -790,10 +792,448 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
     } }
   ];
 
+  /* ======================================================================
+     CHAPITRE 4 : DÉVELOPPEMENT ET FACTORISATION
+     Polynômes = tableaux de coefficients [c0, c1, c2…] (c0 + c1 x + c2 x²).
+     ====================================================================== */
+  const ptrim = p => { p = p.map(x => (Math.abs(x) < EPS ? 0 : x)); while (p.length > 1 && p[p.length - 1] === 0) p.pop(); return p; };
+  const padd = (p, q) => { const r = []; for (let i = 0; i < Math.max(p.length, q.length); i++) r.push((p[i] || 0) + (q[i] || 0)); return ptrim(r); };
+  const pscale = (p, k) => ptrim(p.map(x => x * k));
+  const psub = (p, q) => padd(p, pscale(q, -1));
+  const pmul = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] += a * b; })); return ptrim(r); };
+  const ppow = (p, e) => { let r = [1]; for (let i = 0; i < e; i++) r = pmul(r, p); return r; };
+  const peq = (p, q) => { p = ptrim(p); q = ptrim(q); return p.length === q.length && p.every((x, i) => eq(x, q[i])); };
+  const pdeg = p => ptrim(p).length - 1;
+  const L = (a, b) => ptrim([b, a]); // a x + b
+  function fmtPoly(c) {
+    c = ptrim(c); const t = [];
+    for (let d = c.length - 1; d >= 0; d--) {
+      const k = c[d]; if (!k) continue;
+      const ak = Math.abs(k), pw = d === 0 ? '' : d === 1 ? 'x' : d === 2 ? 'x²' : d === 3 ? 'x³' : 'x^' + d;
+      t.push([k < 0, d === 0 ? fmtQ(ak) : (eq(ak, 1) ? '' : fmtQ(ak)) + pw]);
+    }
+    if (!t.length) return '0';
+    return t.map(([n, b], i) => (i === 0 ? (n ? '−' : '') + b : (n ? ' − ' : ' + ') + b)).join('');
+  }
+  const P = (a, b) => '(' + lin(a, b) + ')';          // (ax + b)
+  const Pc = (k, a) => '(' + fmt(k) + (a < 0 ? ' − ' : ' + ') + (Math.abs(a) === 1 ? '' : fmt(Math.abs(a))) + 'x)'; // (k − ax)
+  const coefTxt = k => (k === 1 ? '' : k === -1 ? '−' : fmt(k));
+  const contentOf = p => { p = ptrim(p); if (!p.every(x => Number.isInteger(x))) return 1; return p.reduce((g, x) => gcd(g, x), 0) || 1; };
+
+  /* lecture d'une expression en x : "3x²−5x+2", "(2x+1)(x−3)", "−(2x+1)(4x+5)", "3x(2x−3)", "(3x−2)²", "x^2" */
+  function parsePoly(raw) {
+    let s = String(raw || '').trim().replace(/[−–—]/g, '-').replace(/\s+/g, '').replace(/[×·*]/g, '*')
+      .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')').replace(/[÷:]/g, '/').replace(/X/g, 'x').replace(/^[A-Za-wyz](\(x\))?=/, '');
+    if (!s) return null;
+    const T = []; let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/[0-9.,]/.test(ch)) {
+        let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+        const txt = s.slice(i, j).replace(',', '.');
+        if (!/^(\d+(\.\d+)?|\.\d+)$/.test(txt)) return null;
+        T.push({ t: 'n', v: Number(txt), int: /^\d+$/.test(txt) }); i = j; continue;
+      }
+      if (ch === 'x') { T.push({ t: 'x' }); i++; continue; }
+      if ('+-*/^()'.includes(ch)) { T.push({ t: ch }); i++; continue; }
+      if (ch === '²' || ch === '³') { T.push({ t: 'p', v: ch === '²' ? 2 : 3 }); i++; continue; }
+      return null;
+    }
+    let k = 0;
+    const peek = () => T[k], take = () => T[k++];
+    function expr() {
+      const terms = []; let neg = false;
+      if (peek() && (peek().t === '+' || peek().t === '-')) neg = take().t === '-';
+      terms.push({ neg, n: term() });
+      while (peek() && (peek().t === '+' || peek().t === '-')) { const ng = take().t === '-'; terms.push({ neg: ng, n: term() }); }
+      return { t: 'sum', terms };
+    }
+    function term() {
+      const fs = [power()];
+      for (;;) {
+        const p = peek(); if (!p) break;
+        if (p.t === '*') { take(); fs.push(power()); }
+        else if (p.t === '/') { take(); fs.push({ t: 'div', n: power() }); }
+        else if (p.t === 'x' || p.t === '(') fs.push(power());
+        else break;
+      }
+      return fs.length === 1 ? fs[0] : { t: 'prod', fs };
+    }
+    function power() {
+      let b = primary();
+      for (;;) {
+        const p = peek(); if (!p) break;
+        if (p.t === '^') { take(); const e = take(); if (!e || e.t !== 'n' || !e.int || e.v > 6) throw 0; b = { t: 'pow', b, e: e.v }; }
+        else if (p.t === 'p') { take(); b = { t: 'pow', b, e: p.v }; }
+        else if (p.t === 'n' && p.int && (p.v === 2 || p.v === 3) && (b.t === 'x' || b.t === 'group')) { take(); b = { t: 'pow', b, e: p.v }; } // "x2" tapé sur téléphone = x²
+        else break;
+      }
+      return b;
+    }
+    function primary() {
+      const p = take(); if (!p) throw 0;
+      if (p.t === 'n') return { t: 'num', v: p.v };
+      if (p.t === 'x') return { t: 'x' };
+      if (p.t === '(') { const e = expr(); const c = take(); if (!c || c.t !== ')') throw 0; return { t: 'group', e }; }
+      if (p.t === '-') return { t: 'neg', n: power() };
+      throw 0;
+    }
+    try {
+      const node = expr(); if (k !== T.length) return null;
+      const poly = polyOf(node); if (poly.length > 7) return null;
+      return { node, poly };
+    } catch (e) { return null; }
+  }
+  function polyOf(n) {
+    switch (n.t) {
+      case 'num': return [n.v];
+      case 'x': return [0, 1];
+      case 'group': return polyOf(n.e);
+      case 'neg': return pscale(polyOf(n.n), -1);
+      case 'pow': return ppow(polyOf(n.b), n.e);
+      case 'sum': return n.terms.reduce((acc, t) => padd(acc, t.neg ? pscale(polyOf(t.n), -1) : polyOf(t.n)), [0]);
+      case 'prod': return n.fs.reduce((acc, f) => {
+        if (f.t === 'div') { const q = polyOf(f.n); if (pdeg(q) > 0 || !q[0]) throw 0; return pscale(acc, 1 / q[0]); }
+        return pmul(acc, polyOf(f));
+      }, [1]);
+    }
+    throw 0;
+  }
+  function hasGroup(n) {
+    switch (n.t) {
+      case 'group': return true;
+      case 'sum': return n.terms.some(t => hasGroup(t.n));
+      case 'prod': return n.fs.some(hasGroup);
+      case 'pow': return n.b.t !== 'x' && n.b.t !== 'num';
+      case 'neg': case 'div': return hasGroup(n.n);
+      default: return false;
+    }
+  }
+  // forme développée réduite : pas de parenthèses, un seul terme par puissance de x
+  function isReduced(n) {
+    if (hasGroup(n)) return false;
+    const terms = n.t === 'sum' ? n.terms.map(t => t.n) : [n], degs = [];
+    for (const t of terms) {
+      const p = polyOf(t), idx = p.map((c, i) => (c ? i : -1)).filter(i => i >= 0);
+      if (idx.length !== 1 || degs.includes(idx[0])) return false;
+      degs.push(idx[0]);
+    }
+    return true;
+  }
+  function factorsOf(n, m, out) {
+    switch (n.t) {
+      case 'sum':
+        if (n.terms.length === 1) { if (n.terms[0].neg) out.c *= (-1) ** m; return factorsOf(n.terms[0].n, m, out); }
+        { const p = polyOf(n); if (pdeg(p) === 0) out.c *= p[0] ** m; else out.fs.push({ poly: p, m, reduced: isReduced(n) }); }
+        return;
+      case 'group': return factorsOf(n.e, m, out);
+      case 'prod': n.fs.forEach(f => factorsOf(f, m, out)); return;
+      case 'pow': return factorsOf(n.b, m * n.e, out);
+      case 'neg': out.c *= (-1) ** m; return factorsOf(n.n, m, out);
+      case 'num': out.c *= n.v ** m; return;
+      case 'div': out.c /= polyOf(n.n)[0] ** m; return;
+      case 'x': out.fs.push({ poly: [0, 1], m, reduced: true }); return;
+    }
+  }
+  // null si la forme factorisée est correcte, sinon ce qui ne va pas
+  function factorProblem(ex, node) {
+    if (node.t === 'sum' && node.terms.length > 1)
+      return 'Ta réponse est bien égale à l’expression, mais c’est encore une somme. Factoriser, c’est écrire un PRODUIT, par exemple (2x + 1)(x − 3) ou 3x(2x − 5).';
+    const out = { c: 1, fs: [] }; factorsOf(node, 1, out);
+    const count = out.fs.reduce((s, f) => s + f.m, 0) + (eq(Math.abs(out.c), 1) ? 0 : 1);
+    if (count < 2) return 'Ta réponse est égale à l’expression, mais ce n’est pas un produit de facteurs : on attend par exemple (2x + 1)(x − 3).';
+    const bad = out.fs.find(f => !f.reduced);
+    if (bad) return 'C’est le bon début ! Il reste à réduire l’intérieur de la parenthèse (ou du crochet) : ' + fmtPoly(bad.poly) + '.';
+    const big = out.fs.find(f => pdeg(f.poly) >= 2);
+    if (big) return 'Ce n’est pas complètement factorisé : ' + fmtPoly(big.poly) + ' peut encore se factoriser.';
+    if (ex.strict) {
+      const nc = out.fs.find(f => contentOf(f.poly) > 1);
+      if (nc) { const g = contentOf(nc.poly); return 'C’est factorisé, mais pas au maximum : dans ' + fmtPoly(nc.poly) + ', on peut encore sortir ' + g + ' (' + fmtPoly(nc.poly) + ' = ' + g + '(' + fmtPoly(pscale(nc.poly, 1 / g)) + ')). Mets le plus grand facteur commun devant.'; }
+    }
+    return null;
+  }
+  const DEG = ['nombres seuls', 'x', 'x²', 'x³'];
+  function checkPoly(ex, raw) {
+    const r = parsePoly(raw);
+    if (!r) return { status: 'invalid', msg: 'Je n’arrive pas à lire ta réponse. ' + FORMATS.poly };
+    const same = peq(r.poly, ex.ans);
+    if (ex.mode === 'expand') {
+      if (same && isReduced(r.node)) return { status: 'ok' };
+      if (same) return { status: 'wrong', msg: 'Le calcul est juste, mais ce n’est pas fini : il faut enlever toutes les parenthèses et regrouper les termes de même sorte (les x² ensemble, les x ensemble, les nombres ensemble).' };
+    } else if (same) {
+      const pb = factorProblem(ex, r.node);
+      return pb ? { status: 'wrong', msg: pb } : { status: 'ok' };
+    }
+    for (const [p, msg] of ex.traps || []) if (!peq(p, ex.ans) && peq(r.poly, p)) return { status: 'wrong', msg };
+    if (peq(r.poly, pscale(ex.ans, -1))) return { status: 'wrong', msg: 'Tu as l’opposé du bon résultat : tous les signes sont inversés. Vérifie le signe − devant une parenthèse.' };
+    if (ex.mode === 'factor') return { status: 'wrong', msg: 'Vérifie toujours en redéveloppant ta réponse : elle donne ' + fmtPoly(r.poly) + ', alors que l’expression vaut ' + fmtPoly(ex.ans) + '.' };
+    const w = ptrim(ex.ans), g = ptrim(r.poly), bad = [];
+    for (let d = Math.max(w.length, g.length) - 1; d >= 0; d--) if (!eq(w[d] || 0, g[d] || 0)) bad.push(d);
+    return { status: 'wrong', msg: 'Compare terme par terme : ' + bad.map(d => 'les ' + DEG[d] + ' (tu as ' + fmtPoly(Array(d).fill(0).concat([g[d] || 0])) + ', il faut ' + fmtPoly(Array(d).fill(0).concat([w[d] || 0])) + ')').join(' ; ') + '. Refais les produits un par un, en faisant attention aux signes.' };
+  }
+
+  // E = A² − B² avec A = ax + b, B = cx + d : deux facteurs du premier degré, sans facteur commun numérique
+  function diffSquares() {
+    for (;;) {
+      const a = ri(1, 4), b = nz(-6, 6), c = ri(1, 4), d = nz(-6, 6);
+      const f1 = L(a - c, b - d), f2 = L(a + c, b + d);
+      if (a === c || pdeg(f1) < 1 || pdeg(f2) < 1 || contentOf(f1) > 1 || contentOf(f2) > 1) continue;
+      return { a, b, c, d, f1, f2, E: P(a, b) + '² − ' + P(c, d) + '²', dev: psub(ppow(L(a, b), 2), ppow(L(c, d), 2)),
+        fact: P(a - c, b - d) + P(a + c, b + d),
+        steps: ['On reconnaît A² − B² avec A = ' + lin(a, b) + ' et B = ' + lin(c, d) + ' : A² − B² = (A − B)(A + B).',
+          'A − B = ' + P(a, b) + ' − ' + P(c, d) + ' = ' + lin(a, b) + (c === 1 ? ' − x' : ' − ' + fmt(c) + 'x') + sgn(-d) + ' = ' + lin(a - c, b - d) + '.',
+          'A + B = ' + P(a, b) + ' + ' + P(c, d) + ' = ' + lin(a + c, b + d) + '.'],
+        trapSign: pmul(L(a - c, b + d), f2) };
+    }
+  }
+  // E = F·G ± F·H : facteur commun F = (ax + b)
+  function commonFactor() {
+    for (;;) {
+      const a = ri(1, 4), b = nz(-7, 7), c = ri(1, 5), d = nz(-7, 7), e = ri(1, 6), f = nz(-7, 7), minus = Math.random() < .65;
+      if (gcd(a, b) !== 1) continue;
+      const F = L(a, b), S = minus ? L(c - e, d - f) : L(c + e, d + f);
+      if (pdeg(S) < 1 || !S[0]) continue;
+      return { a, b, c, d, e, f, minus, F, S, E: P(a, b) + P(c, d) + (minus ? ' − ' : ' + ') + P(a, b) + P(e, f), dev: pmul(F, S), fact: P(a, b) + P(S[1], S[0]),
+        steps: ['Le facteur commun est ' + P(a, b) + ' : on le met devant.', 'E = ' + P(a, b) + '[' + P(c, d) + (minus ? ' − ' : ' + ') + P(e, f) + ']',
+          minus ? 'Dans le crochet, le − change tous les signes de ' + P(e, f) + ' : ' + lin(c, d) + (e === 1 ? ' − x' : ' − ' + fmt(e) + 'x') + sgn(-f) + ' = ' + lin(S[1], S[0]) + '.' : 'On réduit le crochet : ' + lin(c, d) + ' + ' + lin(e, f) + ' = ' + lin(S[1], S[0]) + '.'],
+        trapSign: minus ? pmul(F, L(c - e, d + f)) : null };
+    }
+  }
+  const zeroRoot = (a, b) => -b / a;
+  function zeroSteps(fs) {
+    return ['Un produit est nul si et seulement si l’un de ses facteurs est nul.', ...fs.map(([a, b]) => (b === 0 && a === 1 ? 'x = 0' : lin(a, b) + ' = 0 ⇔ ' + (a === 1 ? 'x = ' + fmtQ(-b) : (a === -1 ? '−' : fmt(a)) + 'x = ' + fmt(-b) + ' ⇔ x = ' + fmtQ(-b / a))))];
+  }
+
+  const chapAlgebre = [
+    { id: 'dev1', name: 'Développer (simple distributivité)', lv: [1], gen() {
+      const v = pick(['k', 'kx', 'moins']);
+      const a = ri(1, 7), b = nz(-9, 9);
+      if (v === 'k') {
+        const k = pick([2, 3, 4, 5, 6, 7, -2, -3, -4, -5]), ans = L(k * a, k * b);
+        return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + (k < 0 ? '−' + fmt(-k) : fmt(k)) + P(a, b), ans, ansText: fmtPoly(ans),
+          hint: 'Multiplie ' + fmt(k) + ' par CHAQUE terme de la parenthèse, avec son signe.',
+          steps: [fmt(k) + ' × ' + (a === 1 ? 'x' : fmt(a) + 'x') + ' = ' + fmtPoly([0, k * a]) + ' et ' + fmt(k) + ' × ' + par(b) + ' = ' + fmt(k * b) + '.', 'E = ' + fmtPoly(ans)],
+          traps: [[L(k * a, b), 'Il faut multiplier ' + fmt(k) + ' par CHAQUE terme de la parenthèse, y compris ' + fmt(b) + '.'],
+            [L(k * a, -k * b), 'Attention à la règle des signes : ' + fmt(k) + ' × ' + par(b) + ' = ' + fmt(k * b) + '.']] };
+      }
+      if (v === 'kx') {
+        const k = pick([1, 2, 3, 4, 5, -1, -2, -3]), ans = [0, k * b, k * a];
+        return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + coefTxt(k) + 'x' + P(a, b), ans, ansText: fmtPoly(ans),
+          hint: 'Multiplie ' + coefTxt(k) + 'x par chaque terme. Rappel : x × x = x².',
+          steps: [coefTxt(k) + 'x × ' + (a === 1 ? 'x' : fmt(a) + 'x') + ' = ' + fmtPoly([0, 0, k * a]) + ' et ' + coefTxt(k) + 'x × ' + par(b) + ' = ' + fmtPoly([0, k * b]) + '.', 'E = ' + fmtPoly(ans)],
+          traps: [[[k * b, 0, k * a], coefTxt(k) + 'x × ' + par(b) + ' = ' + fmtPoly([0, k * b]) + ' : n’oublie pas le x.'],
+            [[0, k * b + k * a], 'x × x = x², pas 2x ni x : on ne peut pas additionner un terme en x² et un terme en x.']] };
+      }
+      const c = nz(-6, 6), d = nz(-9, 9), k = ri(2, 6), ans = L(c - k * a, d - k * b);
+      if (pdeg(ans) < 1) return this.gen();
+      return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + lin(c, d) + ' − ' + fmt(k) + P(a, b), ans, ansText: fmtPoly(ans),
+        hint: 'Le « − ' + fmt(k) + ' » s’applique à TOUS les termes de la parenthèse : il change leurs signes.',
+        steps: ['− ' + fmt(k) + P(a, b) + ' = ' + fmtPoly([-k * b, -k * a]) + ' (le − change les deux signes).', 'E = ' + lin(c, d) + ' ' + fmtPoly([-k * b, -k * a]).replace(/^−/, '− ').replace(/^(\d)/, '+ $1'), 'On regroupe les x et les nombres : E = ' + fmtPoly(ans)],
+        traps: [[L(c - k * a, d + k * b), 'Le − devant ' + fmt(k) + P(a, b) + ' change le signe des DEUX termes : ' + fmt(-k) + ' × ' + par(b) + ' = ' + fmt(-k * b) + '.']] };
+    } },
+
+    { id: 'dev2', name: 'Double distributivité', lv: [1, 2], gen(lv) {
+      const a = lv === 1 ? 1 : ri(2, 5), c = lv === 1 ? 1 : pick([1, 2, 3, 4, -1, -2]), b = nz(-9, 9), d = nz(-9, 9);
+      const ans = pmul(L(a, b), L(c, d));
+      const ax = a === 1 ? 'x' : fmt(a) + 'x', cx = c === 1 ? 'x' : c === -1 ? '−x' : fmt(c) + 'x';
+      return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + P(a, b) + P(c, d), ans, ansText: fmtPoly(ans),
+        hint: 'Chaque terme de la 1re parenthèse multiplie chaque terme de la 2e : ça fait 4 produits.',
+        steps: ['4 produits : ' + ax + ' × ' + (c < 0 ? '(' + cx + ')' : cx) + ' = ' + fmtPoly([0, 0, a * c]) + ' ; ' + ax + ' × ' + par(d) + ' = ' + fmtPoly([0, a * d]) + ' ; ' + par(b) + ' × ' + (c < 0 ? '(' + cx + ')' : cx) + ' = ' + fmtPoly([0, b * c]) + ' ; ' + par(b) + ' × ' + par(d) + ' = ' + fmt(b * d) + '.',
+          'On regroupe les termes en x : ' + fmtPoly([0, a * d]) + (b * c < 0 ? ' − ' + fmtPoly([0, -b * c]) : ' + ' + fmtPoly([0, b * c])) + ' = ' + fmtPoly([0, a * d + b * c]) + '.', 'E = ' + fmtPoly(ans)],
+        traps: [[[b * d, 0, a * c], 'Il manque des produits : avec la double distributivité, il y en a 4, pas 2. Les termes en x viennent des produits « croisés ».'],
+          [[-b * d, a * d + b * c, a * c], 'Règle des signes sur le dernier produit : ' + par(b) + ' × ' + par(d) + ' = ' + fmt(b * d) + '.']] };
+    } },
+
+    { id: 'idrem', name: 'Identités remarquables (développer)', lv: [2], gen() {
+      const a = ri(1, 5), b = ri(1, 8), v = pick(['plus', 'moins', 'diff']);
+      const ax = a === 1 ? 'x' : fmt(a) + 'x', ax2 = fmtPoly([0, 0, a * a]);
+      if (v === 'diff') {
+        const ans = [-b * b, 0, a * a];
+        return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + P(a, b) + P(a, -b), ans, ansText: fmtPoly(ans),
+          hint: '(a + b)(a − b) = a² − b².',
+          steps: ['On utilise (a + b)(a − b) = a² − b² avec a = ' + ax + ' et b = ' + b + '.', '(' + ax + ')² = ' + ax2 + ' et ' + b + '² = ' + b * b + '.', 'E = ' + fmtPoly(ans)],
+          traps: [[[b * b, 0, a * a], '(a + b)(a − b) = a² − b² : le carré de b est SOUSTRAIT.'], [[-b * b, 0, a], '(' + ax + ')² = ' + ax2 + ' : on élève au carré le ' + a + ' ET le x.']] };
+      }
+      const s = v === 'plus' ? 1 : -1, ans = [b * b, 2 * a * b * s, a * a];
+      return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + P(a, s * b) + '²', ans, ansText: fmtPoly(ans),
+        hint: v === 'plus' ? '(a + b)² = a² + 2ab + b².' : '(a − b)² = a² − 2ab + b².',
+        steps: ['On utilise ' + (v === 'plus' ? '(a + b)² = a² + 2ab + b²' : '(a − b)² = a² − 2ab + b²') + ' avec a = ' + ax + ' et b = ' + b + '.',
+          'a² = ' + ax2 + ' ; 2ab = 2 × ' + ax + ' × ' + b + ' = ' + fmtPoly([0, 2 * a * b]) + ' ; b² = ' + b * b + '.', 'E = ' + fmtPoly(ans)],
+        traps: [[[b * b, 0, a * a], '(a ' + (s > 0 ? '+' : '−') + ' b)² n’est pas a² + b² : il manque le double produit 2ab = ' + fmtPoly([0, 2 * a * b]) + '.'],
+          [[-b * b, 0, a * a], '(a − b)² n’est pas a² − b² : il manque le double produit, et b² est toujours positif.'],
+          [[b * b, -2 * a * b * s, a * a], 'Le signe du double produit est celui de la parenthèse : ' + (s > 0 ? '+' : '−') + ' 2ab.'],
+          [[-b * b, 2 * a * b * s, a * a], 'Le dernier terme b² = ' + b * b + ' est toujours positif.'],
+          [[b * b, 2 * a * b * s, a], '(' + ax + ')² = ' + ax2 + ' : on élève au carré le ' + a + ' ET le x.'],
+          [[b * b, a * b * s, a * a], 'Le double produit, c’est 2 × a × b : n’oublie pas le 2.']] };
+    } },
+
+    { id: 'devred', name: 'Développer et réduire (expression longue)', lv: [3], gen() {
+      let P1, P2, txt, st;
+      for (;;) {
+        const v = pick(['prodcarre', 'kcarre', 'carrecarre']);
+        const a = ri(1, 4), b = nz(-6, 6), c = pick([1, 2, 3, -1, -2]), d = nz(-6, 6), e = ri(1, 4), f = nz(-6, 6);
+        if (v === 'prodcarre') { P1 = pmul(L(a, b), L(c, d)); P2 = ppow(L(e, f), 2); txt = P(a, b) + P(c, d) + ' − ' + P(e, f) + '²'; st = [P(a, b) + P(c, d) + ' = ' + fmtPoly(P1), P(e, f) + '² = ' + fmtPoly(P2)]; }
+        else if (v === 'kcarre') { const k = ri(2, 3); P1 = pscale(ppow(L(a, b), 2), k); P2 = pmul(L(e, f), L(c, d)); txt = fmt(k) + P(a, b) + '² − ' + P(e, f) + P(c, d); st = [fmt(k) + P(a, b) + '² = ' + fmt(k) + '(' + fmtPoly(ppow(L(a, b), 2)) + ') = ' + fmtPoly(P1), P(e, f) + P(c, d) + ' = ' + fmtPoly(P2)]; }
+        else { P1 = ppow(L(a, b), 2); P2 = ppow(L(e, f), 2); txt = P(a, b) + '² − ' + P(e, f) + '²'; st = [P(a, b) + '² = ' + fmtPoly(P1), P(e, f) + '² = ' + fmtPoly(P2)]; }
+        const ans = psub(P1, P2);
+        if (pdeg(ans) < 1 || (a === e && b === f)) continue;
+        const half = padd(P1, [P2[0] || 0, P2[1] || 0, -(P2[2] || 0)]);
+        return { kind: 'poly', mode: 'expand', q: 'Développe et réduis :', math: 'E = ' + txt, ans, ansText: fmtPoly(ans),
+          hint: 'Développe chaque morceau à part, entre parenthèses. Puis enlève la parenthèse précédée du − en changeant TOUS les signes.',
+          steps: [...st, 'E = (' + fmtPoly(P1) + ') − (' + fmtPoly(P2) + ')', 'Le − change tous les signes : E = ' + fmtPoly(P1) + ' ' + fmtPoly(pscale(P2, -1)).replace(/^−/, '− ').replace(/^(\d|x)/, '+ $1'), 'On regroupe : E = ' + fmtPoly(ans)],
+          traps: [[half, 'Le − devant le deuxième morceau change le signe de TOUS ses termes, pas seulement du premier. Écris le développement entre parenthèses avant d’enlever le −.'],
+            [padd(P1, P2), 'Il y a un − entre les deux morceaux : on SOUSTRAIT le deuxième développement.']] };
+      }
+    } },
+
+    { id: 'fact1', name: 'Factoriser : facteur commun simple', lv: [1], gen() {
+      let a, b; do { a = ri(1, 6); b = nz(-9, 9); } while (gcd(a, b) !== 1);
+      if (Math.random() < .5) {
+        const k = ri(2, 9), ans = L(k * a, k * b);
+        return { kind: 'poly', mode: 'factor', strict: true, ph: 'ex. 3(2x − 5)', q: 'Factorise au maximum :', math: 'E = ' + fmtPoly(ans), ans, ansText: fmt(k) + P(a, b),
+          hint: 'Cherche le plus grand nombre qui divise ' + fmt(k * a) + ' et ' + fmt(k * b) + ', et mets-le devant une parenthèse.',
+          steps: ['Le plus grand facteur commun de ' + fmt(k * a) + ' et ' + fmt(Math.abs(k * b)) + ' est ' + k + '.', fmtPoly([0, k * a]) + ' = ' + k + ' × ' + (a === 1 ? 'x' : fmt(a) + 'x') + ' et ' + fmt(k * b) + ' = ' + k + ' × ' + par(b) + '.', 'E = ' + fmt(k) + P(a, b) + '. Vérification : en redéveloppant, on retrouve ' + fmtPoly(ans) + '.'] };
+      }
+      const k = pick([1, 1, 2, 3, 4, 5]), ans = [0, k * b, k * a];
+      return { kind: 'poly', mode: 'factor', strict: true, ph: 'ex. 3x(2x − 5)', q: 'Factorise au maximum :', math: 'E = ' + fmtPoly(ans), ans, ansText: coefTxt(k) + 'x' + P(a, b),
+        hint: 'Les deux termes contiennent x' + (k > 1 ? ' et un nombre en commun' : '') + ' : mets ce facteur commun devant.',
+        steps: ['Facteur commun : ' + coefTxt(k) + 'x (x² = x × x).', fmtPoly([0, 0, k * a]) + ' = ' + coefTxt(k) + 'x × ' + (a === 1 ? 'x' : fmt(a) + 'x') + ' et ' + fmtPoly([0, k * b]) + ' = ' + coefTxt(k) + 'x × ' + par(b) + '.', 'E = ' + coefTxt(k) + 'x' + P(a, b)] };
+    } },
+
+    { id: 'fact2', name: 'Factoriser : facteur commun entre parenthèses', lv: [2, 3], gen(lv) {
+      if (lv === 2 || Math.random() < .35) {
+        const g = commonFactor(), traps = [];
+        if (g.trapSign) traps.push([g.trapSign, 'Dans le crochet, le − devant ' + P(g.e, g.f) + ' change TOUS ses signes : −' + P(g.e, g.f) + ' = ' + lin(-g.e, -g.f) + '.']);
+        return { kind: 'poly', mode: 'factor', ph: 'ex. (2x + 1)(x − 3)', q: 'Factorise :', math: 'E = ' + g.E, ans: g.dev, ansText: g.fact,
+          hint: 'Quel morceau entre parenthèses apparaît dans les deux termes ? Mets-le devant, puis écris ce qui reste dans un crochet.',
+          steps: [...g.steps, 'E = ' + g.fact], traps };
+      }
+      const v = pick(['un', 'carre', 'cache']);
+      let a, b; do { a = ri(1, 4); b = nz(-7, 7); } while (gcd(a, b) !== 1);
+      const F = L(a, b), c = ri(1, 5), d = nz(-7, 7);
+      if (v === 'un') {
+        const S = L(c, d - 1); if (pdeg(S) < 1 || !S[0]) return this.gen(lv);
+        return { kind: 'poly', mode: 'factor', ph: 'ex. (2x + 1)(x − 3)', q: 'Factorise :', math: 'E = ' + P(a, b) + P(c, d) + ' − ' + P(a, b), ans: pmul(F, S), ansText: P(a, b) + P(c, d - 1),
+          hint: 'Piège : ' + P(a, b) + ' tout seul, c’est ' + P(a, b) + ' × 1.',
+          steps: ['On écrit ' + P(a, b) + ' = ' + P(a, b) + ' × 1 : le facteur commun est ' + P(a, b) + '.', 'E = ' + P(a, b) + '[' + P(c, d) + ' − 1]', 'E = ' + P(a, b) + P(c, d - 1)],
+          traps: [[pmul(F, L(c, d)), 'Quand on sort ' + P(a, b) + ' du dernier terme, il reste 1 : ' + P(a, b) + ' = ' + P(a, b) + ' × 1. Le crochet est [' + P(c, d) + ' − 1].'],
+            [pmul(F, L(c, d + 1)), 'Il reste − 1 dans le crochet (et pas + 1) : [' + P(c, d) + ' − 1].']] };
+      }
+      if (v === 'carre') {
+        const S = L(a - c, b - d); if (pdeg(S) < 1 || !S[0]) return this.gen(lv);
+        return { kind: 'poly', mode: 'factor', ph: 'ex. (2x + 1)(x − 3)', q: 'Factorise :', math: 'E = ' + P(a, b) + '² − ' + P(a, b) + P(c, d), ans: pmul(F, S), ansText: P(a, b) + P(S[1], S[0]),
+          hint: P(a, b) + '² = ' + P(a, b) + P(a, b) + ' : le facteur commun est ' + P(a, b) + '.',
+          steps: [P(a, b) + '² = ' + P(a, b) + ' × ' + P(a, b) + '.', 'E = ' + P(a, b) + '[' + P(a, b) + ' − ' + P(c, d) + ']', 'Le − change les signes : ' + lin(a, b) + (c === 1 ? ' − x' : ' − ' + fmt(c) + 'x') + sgn(-d) + ' = ' + lin(S[1], S[0]) + '.', 'E = ' + P(a, b) + P(S[1], S[0])],
+          traps: [[pmul(F, L(a - c, b + d)), 'Dans le crochet, le − devant ' + P(c, d) + ' change TOUS ses signes.'], [pmul(F, L(c, d)), 'Il ne reste pas seulement ' + P(c, d) + ' : écris E = ' + P(a, b) + '[' + P(a, b) + ' − ' + P(c, d) + '] puis réduis le crochet.']] };
+      }
+      // facteur caché : (2x + 1)(x − 3) − (4x + 2)(x + 5)
+      const m = pick([2, 3]), e = ri(1, 4), f = nz(-6, 6), S = psub(L(c, d), pscale(L(e, f), m));
+      if (pdeg(S) < 1 || !S[0]) return this.gen(lv);
+      return { kind: 'poly', mode: 'factor', ph: 'ex. (2x + 1)(x − 3)', q: 'Factorise (regarde bien la deuxième parenthèse) :', math: 'E = ' + P(a, b) + P(c, d) + ' − ' + P(m * a, m * b) + P(e, f), ans: pmul(F, S), ansText: P(a, b) + P(S[1], S[0]),
+        hint: 'Regarde ' + P(m * a, m * b) + ' : c’est ' + m + ' × ' + P(a, b) + '.',
+        steps: [P(m * a, m * b) + ' = ' + m + P(a, b) + ' : le facteur commun est ' + P(a, b) + '.', 'E = ' + P(a, b) + '[' + P(c, d) + ' − ' + m + P(e, f) + ']', 'On réduit le crochet : ' + lin(c, d) + ' ' + fmtPoly(pscale(L(e, f), -m)).replace(/^−/, '− ') + ' = ' + lin(S[1], S[0]) + '.', 'E = ' + P(a, b) + P(S[1], S[0])],
+        traps: [[pmul(F, psub(L(c, d), L(e, f))), 'Tu as oublié le ' + m + ' : ' + P(m * a, m * b) + ' = ' + m + P(a, b) + ', donc il reste ' + m + P(e, f) + ' dans le crochet.']] };
+    } },
+
+    { id: 'factid', name: 'Factoriser avec une identité remarquable', lv: [2, 3], gen(lv) {
+      if (lv === 3) {
+        const v = pick(['AB', 'AB', 'Ak', 'kA']);
+        if (v === 'AB') {
+          const g = diffSquares();
+          return { kind: 'poly', mode: 'factor', ph: 'ex. (2x − 5)(4x + 3)', q: 'Factorise :', math: 'E = ' + g.E, ans: g.dev, ansText: g.fact,
+            hint: 'C’est de la forme A² − B² = (A − B)(A + B). Attention au − devant B dans A − B : il change tous les signes de B.',
+            steps: [...g.steps, 'E = ' + g.fact],
+            traps: [[g.trapSign, 'A − B = ' + P(g.a, g.b) + ' − ' + P(g.c, g.d) + ' : le − change TOUS les signes de B, donc on obtient ' + fmtPoly(L(-g.c, -g.d)) + ', pas ' + fmtPoly(L(-g.c, g.d)) + '.'],
+              [pmul(ppow(L(g.a - g.c, g.b - g.d), 1), L(g.a - g.c, g.b - g.d)), 'A² − B² = (A − B)(A + B), pas (A − B)².']] };
+        }
+        let a, b, k, f1, f2;
+        do { a = ri(1, 4); b = nz(-6, 6); k = ri(1, 7); f1 = L(a, b - k); f2 = L(a, b + k); } while (b === k || b === -k || contentOf(f1) > 1 || contentOf(f2) > 1);
+        if (v === 'Ak') {
+          return { kind: 'poly', mode: 'factor', ph: 'ex. (2x − 5)(2x + 3)', q: 'Factorise :', math: 'E = ' + P(a, b) + '² − ' + k * k, ans: psub(ppow(L(a, b), 2), [k * k]), ansText: P(a, b - k) + P(a, b + k),
+            hint: k * k + ' = ' + k + '². C’est donc A² − B² avec A = ' + lin(a, b) + ' et B = ' + k + '.',
+            steps: [k * k + ' = ' + k + '² : E = A² − B² avec A = ' + lin(a, b) + ' et B = ' + k + '.', 'E = (A − B)(A + B) = (' + lin(a, b) + ' − ' + k + ')(' + lin(a, b) + ' + ' + k + ')', 'E = ' + P(a, b - k) + P(a, b + k)],
+            traps: [[pmul(L(a, b - k * k), L(a, b + k * k)), 'B² = ' + k * k + ', donc B = ' + k + ' (et pas ' + k * k + ').']] };
+        }
+        return { kind: 'poly', mode: 'factor', ph: 'ex. (5 − 2x)(1 + 2x)', q: 'Factorise :', math: 'E = ' + k * k + ' − ' + P(a, b) + '²', ans: psub([k * k], ppow(L(a, b), 2)), ansText: Pc(k - b, -a) + Pc(k + b, a),
+          hint: 'C’est A² − B² avec A = ' + k + ' et B = ' + lin(a, b) + '. Attention : A − B = ' + k + ' − ' + P(a, b) + '.',
+          steps: ['E = A² − B² avec A = ' + k + ' et B = ' + lin(a, b) + '.', 'A − B = ' + k + ' − ' + P(a, b) + ' = ' + fmtPoly(L(-a, k - b)) + ' ; A + B = ' + fmtPoly(L(a, k + b)) + '.', 'E = ' + Pc(k - b, -a) + Pc(k + b, a)],
+          traps: [[pmul(L(-a, k + b), L(a, k + b)), 'A − B = ' + k + ' − ' + P(a, b) + ' : le − change TOUS les signes de ' + P(a, b) + '.']] };
+      }
+      let a, b; do { a = ri(1, 6); b = ri(1, 9); } while (gcd(a, b) !== 1);
+      const ax = a === 1 ? 'x' : fmt(a) + 'x', v = pick(['diff', 'diff', 'plus', 'moins']);
+      if (v === 'diff') {
+        const ans = [-b * b, 0, a * a];
+        return { kind: 'poly', mode: 'factor', ph: 'ex. (3x − 2)(3x + 2)', q: 'Factorise :', math: 'E = ' + fmtPoly(ans), ans, ansText: P(a, -b) + P(a, b),
+          hint: 'C’est de la forme a² − b² = (a − b)(a + b). Quel nombre au carré donne ' + fmtPoly([0, 0, a * a]) + ' ? et ' + b * b + ' ?',
+          steps: [fmtPoly([0, 0, a * a]) + ' = (' + ax + ')² et ' + b * b + ' = ' + b + '².', 'a² − b² = (a − b)(a + b) avec a = ' + ax + ' et b = ' + b + '.', 'E = ' + P(a, -b) + P(a, b)],
+          traps: [[ppow(L(a, -b), 2), '(' + ax + ' − ' + b + ')² = ' + fmtPoly(ppow(L(a, -b), 2)) + ' : il y a un double produit. Ici c’est a² − b² = (a − b)(a + b).'],
+            [ppow(L(a, b), 2), '(' + ax + ' + ' + b + ')² donne un terme en x. Ici c’est a² − b² = (a − b)(a + b).']] };
+      }
+      const s = v === 'plus' ? 1 : -1, ans = [b * b, 2 * a * b * s, a * a];
+      return { kind: 'poly', mode: 'factor', ph: 'ex. (2x + 3)²', q: 'Factorise :', math: 'E = ' + fmtPoly(ans), ans, ansText: P(a, s * b) + '²',
+        hint: 'Trois termes, deux carrés (' + fmtPoly([0, 0, a * a]) + ' et ' + b * b + ') : pense à (a ' + (s > 0 ? '+' : '−') + ' b)² = a² ' + (s > 0 ? '+' : '−') + ' 2ab + b².',
+        steps: [fmtPoly([0, 0, a * a]) + ' = (' + ax + ')² et ' + b * b + ' = ' + b + '².', 'On vérifie le double produit : 2 × ' + ax + ' × ' + b + ' = ' + fmtPoly([0, 2 * a * b]) + ' : c’est bien le terme du milieu' + (s < 0 ? ' (avec le signe −)' : '') + '.', 'E = ' + P(a, s * b) + '²'],
+        traps: [[pmul(L(a, -b), L(a, b)), '(a − b)(a + b) = a² − b² n’a pas de terme en x. Ici il y a un double produit : c’est (a ' + (s > 0 ? '+' : '−') + ' b)².'],
+          [ppow(L(a, -s * b), 2), 'Le signe dans la parenthèse est celui du terme du milieu : (' + ax + (s > 0 ? ' + ' : ' − ') + b + ')².']] };
+    } },
+
+    { id: 'zeroprod', name: 'Équation produit nul', lv: [1, 2], gen(lv) {
+      let fs;
+      if (lv === 1) fs = Math.random() < .3 ? [[1, 0], [1, nz(-9, 9)]] : [[1, nz(-9, 9)], [1, nz(-9, 9)]];
+      else { let a, b, c, d; do { a = ri(2, 5); b = nz(-9, 9); c = pick([1, 2, 3, 4, -1, -2]); d = nz(-9, 9); } while (gcd(a, b) !== 1 || eq(b / a, d / c)); fs = [[a, b], [c, d]]; }
+      const ans = [...new Set(fs.map(([a, b]) => zeroRoot(a, b)).map(x => Math.round(x * 1e9) / 1e9))].sort((x, y) => x - y);
+      const math = fs.map(([a, b]) => (b === 0 && fs.length > 1 ? (a === 1 ? 'x' : fmt(a) + 'x') : P(a, b))).join('') + ' = 0';
+      const opp = fs.map(([a, b]) => b / a).sort((x, y) => x - y), noDiv = fs.map(([a, b]) => -b).sort((x, y) => x - y);
+      return { kind: 'set', q: 'Résous l’équation (donne toutes les solutions, séparées par « ; ») :', math, ans,
+        hint: 'Un produit est nul si l’un des facteurs est nul : résous chaque facteur = 0 séparément.',
+        steps: [...zeroSteps(fs), 'S = {' + ans.map(fmtQ).join(' ; ') + '}'],
+        diag(v) {
+          if (v.length === opp.length && v.every((x, k) => eq(x, opp[k])) && !opp.every((x, k) => eq(x, ans[k]))) return 'Erreur de signe : x + 3 = 0 donne x = −3 (on passe le 3 de l’autre côté en changeant son signe).';
+          if (v.length === noDiv.length && v.every((x, k) => eq(x, noDiv[k])) && !noDiv.every((x, k) => eq(x, ans[k]))) return 'Il faut aussi diviser par le nombre devant x : 2x − 3 = 0 ⇔ 2x = 3 ⇔ x = 3/2.';
+          return null;
+        } };
+    } },
+
+    { id: 'formchoice', name: 'Choisir la bonne forme', lv: [2], gen() {
+      const g = Math.random() < .5 ? diffSquares() : commonFactor();
+      const c = g.dev[0], tasks = [
+        ['résoudre E = 0', 2, 'Pour E = 0, la forme factorisée donne directement une équation produit nul.'],
+        ['calculer E(0)', 1, 'Dans la forme développée, E(0) se lit tout de suite : c’est le nombre sans x, ' + fmt(c) + '.'],
+        ['résoudre E = ' + fmt(c), 1, 'Avec la forme développée, les ' + fmt(c) + ' s’annulent : il reste ' + fmtPoly([0, g.dev[1], g.dev[2]]) + ' = 0, que l’on factorise par x.']
+      ];
+      if (pdeg(g.dev) < 2 || !c) return this.gen();
+      const [task, ans, why] = pick(tasks);
+      return { kind: 'qcm', q: 'On sait que E = ' + g.E + ', que sa forme développée est E = ' + fmtPoly(g.dev) + ' et sa forme factorisée E = ' + g.fact + '. Quelle forme est la plus pratique pour ' + task + ' ?',
+        options: ['La forme de départ', 'La forme développée', 'La forme factorisée'], ans,
+        hint: '« = 0 » : on veut un produit. Calculer en 0, ou « = le nombre seul » de la forme développée : on veut la forme développée.',
+        steps: [why],
+        diag: k => (k === 0 ? 'La forme de départ sert à trouver les deux autres, mais elle est rarement la plus pratique pour conclure.' : null) };
+    } },
+
+    { id: 'solveE', name: 'Développer, factoriser puis résoudre', lv: [3], gen() {
+      const g = Math.random() < .5 ? diffSquares() : commonFactor();
+      const D = g.dev; if (pdeg(D) < 2 || !D[1] || !D[0]) return this.gen();
+      const fs = [[g.f1 ? g.f1[1] : g.F[1], g.f1 ? g.f1[0] : g.F[0]], [g.f2 ? g.f2[1] : g.S[1], g.f2 ? g.f2[0] : g.S[0]]];
+      const zero = Math.random() < .5;
+      if (zero) {
+        const ans = [...new Set(fs.map(([a, b]) => Math.round(zeroRoot(a, b) * 1e9) / 1e9))].sort((x, y) => x - y);
+        return { kind: 'set', q: 'Soit E = ' + g.E + '. Résous E = 0 (solutions séparées par « ; »).', math: 'E = 0', ans,
+          hint: 'Pour « E = 0 », il faut la forme factorisée : factorise E, puis utilise le produit nul.',
+          steps: ['Forme factorisée :', ...g.steps, 'E = ' + g.fact, ...zeroSteps(fs), 'S = {' + ans.map(fmtQ).join(' ; ') + '}'] };
+      }
+      const c = D[0], r = -D[1] / D[2], ans = [0, Math.round(r * 1e9) / 1e9].sort((x, y) => x - y);
+      return { kind: 'set', q: 'Soit E = ' + g.E + '. Résous E = ' + fmt(c) + ' (solutions séparées par « ; »).', math: 'E = ' + fmt(c), ans,
+        hint: 'Développe E : le nombre ' + fmt(c) + ' va apparaître des deux côtés et s’annuler. Ensuite, factorise par x.',
+        steps: ['On développe : E = ' + fmtPoly(D) + '.', 'E = ' + fmt(c) + ' ⇔ ' + fmtPoly(D) + ' = ' + fmt(c) + ' ⇔ ' + fmtPoly([0, D[1], D[2]]) + ' = 0.', 'On factorise par x : x(' + fmtPoly([D[1], D[2]]) + ') = 0.', 'x = 0 ou ' + fmtPoly([D[1], D[2]]) + ' = 0 ⇔ x = ' + fmtQ(r) + '.', 'S = {' + ans.map(fmtQ).join(' ; ') + '}'],
+        diag(v) { if (v.length === 1 && eq(v[0], r)) return 'Il manque x = 0 : quand on factorise par x, « x = 0 » est aussi une solution. On ne divise jamais par x !'; return null; } };
+    } }
+  ];
+
   const CHAPTERS = [
     { id: 'intervalles', name: 'Intervalles et valeur absolue', short: 'Intervalles', types: chapIntervalles },
     { id: 'fonctions', name: 'Fonctions (partie 1)', short: 'Fonctions', types: chapFonctions },
-    { id: 'arith', name: 'Arithmétique', short: 'Arithmétique', types: chapArith }
+    { id: 'arith', name: 'Arithmétique', short: 'Arithmétique', types: chapArith },
+    { id: 'algebre', name: 'Développement et factorisation', short: 'Dév. / factorisation', types: chapAlgebre }
   ];
 
   function make(chapId, typeId, lv) {
@@ -803,7 +1243,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
     return Object.assign(ex, { chap: chapId, type: typeId, typeName: t.name, lv, chapName: ch.name });
   }
 
-  G.Core = { CHAPTERS, make, check, fmt, fmtI, fmtQ, normI, fAt, parseIntervals, parseNum, parseSet, parseFactors, FORMATS, ri, pick, shuffle };
+  G.Core = { CHAPTERS, make, check, fmt, fmtI, fmtQ, normI, fAt, parseIntervals, parseNum, parseSet, parseFactors, FORMATS, ri, pick, shuffle, parsePoly, fmtPoly, peq };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -834,7 +1274,19 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(pushDb, 1500);
+    clearTimeout(remoteTimer);
+    remoteTimer = setTimeout(pushRemote, 15000);
   }
+  /* envoi du suivi au tableau des parents (Google Sheet), sans compte */
+  const REMOTE = 'https://script.google.com/macros/s/AKfycbyzFHspV4V5kHyi6IApS-HfFuJ7LSwwY2OKz51pWHCWGaUBnetVtgpOZJZVIilmJBS47A/exec';
+  let remoteTimer = null;
+  let DEV = '';
+  try { DEV = localStorage.getItem('mathsSeconde.dev') || ''; if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); localStorage.setItem('mathsSeconde.dev', DEV); } } catch (e) { }
+  function pushRemote() {
+    if (!REMOTE.startsWith('https://') || !S.updated) return;
+    try { fetch(REMOTE, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ dev: DEV, name: S.name, updated: S.updated, resume: bilanText(), state: JSON.stringify(S) }) }); } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(remoteTimer); pushRemote(); } });
   async function pushDb() {
     if (!db || !uid) return;
     try { await db.doc('suivi/' + uid).set({ state: JSON.stringify(S), updated: S.updated, resume: bilanText() }); } catch (e) { }
@@ -943,9 +1395,9 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
       <tr style="height:70px"><td class="h">f(x)</td><td class="${up ? 'dn' : 'up'}">${C.fmt(fa)}</td><td style="font-size:24px">${up ? '↗' : '↘'}</td><td class="${up ? 'up' : 'dn'}">${C.fmt(fb)}</td><td style="font-size:24px">${up ? '↘' : '↗'}</td><td class="${up ? 'dn' : 'up'}">${C.fmt(fc)}</td></tr></table></div>`;
   }
   const KEYS = {
-    num: ['−', ',', '/'], interval: ['[', ']', ';', '−', '−∞', '+∞', '∪', '∅', 'R\\{', '}'], set: [';', '−', ',', '∅'], pair: [';', '−', ','], factors: ['×', '^', '²', '³'], frac: ['/', '−']
+    num: ['−', ',', '/'], interval: ['[', ']', ';', '−', '−∞', '+∞', '∪', '∅', 'R\\{', '}'], set: [';', '−', ',', '∅'], pair: [';', '−', ','], factors: ['×', '^', '²', '³'], frac: ['/', '−'], poly: ['x', '²', '(', ')', '+', '−', '[', ']']
   };
-  const FMT_EX = { num: 'ex. −2,5 ou 7/3', interval: 'ex. [−2 ; 5[', set: 'ex. −3 ; 3', pair: 'ex. 4 ; 1,5', factors: 'ex. 2^3 × 3 × 5', frac: 'ex. 3/4' };
+  const FMT_EX = { num: 'ex. −2,5 ou 7/3', interval: 'ex. [−2 ; 5[', set: 'ex. −3 ; 3', pair: 'ex. 4 ; 1,5', factors: 'ex. 2^3 × 3 × 5', frac: 'ex. 3/4', poly: 'ex. 3x² − 5x + 2' };
 
   /* ---------------- vues ---------------- */
   let view = 'train', cur = null, curChap = null, answered = false, hinted = false, qcmSel = null, forceTwin = null;
@@ -954,7 +1406,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
   $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { if (test && test.running && b.dataset.v !== 'test') { stopTimer(); } cur = null; nav(b.dataset.v); } });
 
   function render() {
-    $('hello').textContent = S.name ? 'Salut ' + S.name + ' ! Un exercice à la fois, à ton niveau.' : 'Intervalles, fonctions, arithmétique : un exercice à la fois, à ton niveau.';
+    $('hello').textContent = S.name ? 'Salut ' + S.name + ' ! Un exercice à la fois, à ton niveau.' : 'Intervalles, fonctions, arithmétique, calcul littéral : un exercice à la fois, à ton niveau.';
     if (view === 'train') cur ? renderEx() : renderHome();
     else if (view === 'test') renderTest();
     else if (view === 'fiches') renderFiches();
@@ -998,7 +1450,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
   }
   function inputHTML(ex, id, dis) {
     if (ex.kind === 'qcm') return `<div class="opts" id="${id}">${ex.options.map((o, k) => `<button class="${qcmSel === k ? 'sel' : ''}" data-k="${k}" ${dis ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
-    return `<input type="text" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${FMT_EX[ex.kind]}" ${dis ? 'disabled' : ''}>
+    return `<input type="text" id="${id}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(ex.ph || FMT_EX[ex.kind])}" ${dis ? 'disabled' : ''}>
       <div class="keys" data-for="${id}">${KEYS[ex.kind].map(k => `<button type="button" data-ins="${esc(k)}" ${dis ? 'disabled' : ''}>${esc(k === 'R\\{' ? 'ℝ \\ {' : k)}</button>`).join('')}</div>`;
   }
   function bindKeys(root) {
@@ -1073,6 +1525,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;backgr
       case 'pair': return ex.ans.map(C.fmtQ).join(' ; ');
       case 'factors': return ex.ans.map(([p, e]) => e === 1 ? '' + p : p + '^' + e).join(' × ');
       case 'frac': return ex.ans[0] + '/' + ex.ans[1];
+      case 'poly': return ex.ansText;
     }
   }
   async function explain(ex, rep, good, msg, btn) {
@@ -1100,7 +1553,7 @@ Explique-lui autrement, en tutoyant, en 6 phrases courtes maximum : d'où vient 
     app.innerHTML = `<h2>Mini-contrôle</h2>
       <div class="card"><p>8 questions, 20 minutes, noté sur 20 (2,5 points par question). Pas de correction pendant le contrôle : tout est corrigé à la fin, et tes erreurs reviendront dans l’entraînement.</p>
       <label for="tc"><b>Chapitre</b></label>
-      <div class="opts" id="tc">${C.CHAPTERS.map(c => `<button data-c="${c.id}">${esc(c.name)}</button>`).join('')}<button data-c="mix">Les trois chapitres mélangés</button></div></div>
+      <div class="opts" id="tc">${C.CHAPTERS.map(c => `<button data-c="${c.id}">${esc(c.name)}</button>`).join('')}<button data-c="mix">Tous les chapitres mélangés</button></div></div>
       ${S.tests.length ? `<h3>Tes notes</h3>${S.tests.slice(-8).reverse().map(t => `<div class="tline"><span>${frDate(t.d)} · ${esc(t.name)}</span><div class="bar"><span style="width:${t.score * 5}%"></span></div><b>${C.fmt(t.score)}</b></div>`).join('')}` : ''}`;
     $('tc').onclick = e => { const b = e.target.closest('button'); if (b) startTest(b.dataset.c); };
   }
@@ -1221,7 +1674,26 @@ Explique-lui autrement, en tutoyant, en 6 phrases courtes maximum : d'où vient 
       <li class="piege"><b>Pièges :</b> 51 = 3 × 17, 57 = 3 × 19, 91 = 7 × 13, 119 = 7 × 17, 143 = 11 × 13.</li></ul>
       <h3>Décomposition et fractions</h3><ul><li>On divise par 2 tant qu’on peut, puis 3, 5, 7… : 360 = 2³ × 3² × 5.</li>
       <li>Fraction irréductible : on simplifie par les facteurs communs jusqu’à ce que le haut et le bas n’aient plus de diviseur commun.</li></ul>
-      <h3>Pair, impair</h3><ul><li>Pair : 2k. Impair : 2k + 1 (k entier).</li><li>Le carré d’un impair est impair : (2k + 1)² = 2(2k² + 2k) + 1.</li></ul>`
+      <h3>Pair, impair</h3><ul><li>Pair : 2k. Impair : 2k + 1 (k entier).</li><li>Le carré d’un impair est impair : (2k + 1)² = 2(2k² + 2k) + 1.</li></ul>`,
+    algebre: `<h3>Développer</h3><ul>
+      <li>Simple distributivité : k(a + b) = ka + kb. −3(2x − 5) = −6x + 15.</li>
+      <li>Double distributivité : (a + b)(c + d) = ac + ad + bc + bd (4 produits).</li>
+      <li>Réduire : on regroupe les x² ensemble, les x ensemble, les nombres ensemble.</li>
+      <li class="piege"><b>Piège :</b> un − devant une parenthèse change TOUS les signes : −(5x + 2) = −5x − 2. Écris d’abord le développement entre parenthèses, puis enlève-les.</li></ul>
+      <h3>Identités remarquables</h3><ul>
+      <li>(a + b)² = a² + 2ab + b²</li><li>(a − b)² = a² − 2ab + b²</li><li>(a + b)(a − b) = a² − b²</li>
+      <li class="piege"><b>Pièges :</b> (a + b)² ≠ a² + b² (il manque 2ab). (3x)² = 9x², pas 3x².</li></ul>
+      <h3>Factoriser</h3><ul>
+      <li>Factoriser = écrire un <b>produit</b>. On cherche un facteur commun et on le met devant : 6x² − 9x = 3x(2x − 3).</li>
+      <li>Facteur commun entre parenthèses : (2x + 1)(x − 3) − (2x + 1)(5x + 2) = (2x + 1)[(x − 3) − (5x + 2)] = (2x + 1)(−4x − 5).</li>
+      <li>Facteur caché : (2x + 1) tout seul = (2x + 1) × 1. Et (4x + 2) = 2(2x + 1).</li>
+      <li>Identités à l’envers : 9x² − 4 = (3x − 2)(3x + 2) ; x² − 6x + 9 = (x − 3)².</li>
+      <li>A² − B² = (A − B)(A + B), même avec des parenthèses : (3x − 1)² − (x + 4)² = [(3x − 1) − (x + 4)][(3x − 1) + (x + 4)] = (2x − 5)(4x + 3).</li>
+      <li class="piege"><b>Vérifie toujours</b> en redéveloppant ta forme factorisée : tu dois retrouver l’expression de départ.</li></ul>
+      <h3>Choisir la bonne forme</h3><ul>
+      <li>E = 0 : forme <b>factorisée</b>, puis produit nul : AB = 0 ⇔ A = 0 ou B = 0.</li>
+      <li>Calculer E(0), ou résoudre E = (le nombre seul de la forme développée) : forme <b>développée</b>. Ex. 3x² − 14x + 8 = 8 ⇔ x(3x − 14) = 0.</li>
+      <li class="piege"><b>Piège :</b> on ne divise jamais par x : x(3x − 14) = 0 donne aussi x = 0.</li></ul>`
   };
   let ficheTab = 'intervalles';
   function renderFiches() {
